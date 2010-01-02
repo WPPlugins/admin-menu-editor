@@ -4,7 +4,7 @@ Donate link: http://w-shadow.com/
 Tags: admin, dashboard, menu, security
 Requires at least: 2.7.0
 Tested up to: 2.9
-Stable tag: 0.1.5
+Stable tag: 0.1.6
 
 Lets you directly edit the WordPress admin menu. You can re-order, hide or rename existing menus, add custom menus and more. 
 
@@ -43,6 +43,9 @@ To upgrade your installation
 1. Reactivate the plugin. Your settings should have been retained from the previous version.
 
 == Changelog ==
+
+= 0.1.6 =
+* Fixed a conflict with All In One SEO Pack 1.6.10. It was caused by that plugin adding invisible sub-menus to a non-existent top-level menu.
 
 = 0.1.5 =
 * First release on wordpress.org
