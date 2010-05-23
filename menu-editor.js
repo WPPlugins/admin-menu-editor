@@ -54,8 +54,6 @@ function outputWpMenu(menu){
 		}
     });
     
-    
-    
     //The "Default" button : Reset to default value when clicked
     $('.ws_reset_button').click(function () {
     	//Find the related input field
@@ -80,32 +78,34 @@ function outputWpMenu(menu){
 			$(this).parent().parent().parent().find('.ws_item_title').html($(this).val()+'&nbsp;');
 		}
 	});
+	
+	//When the "Custom" checkbox is clicked, add/remove the ws_custom_item class to 
+	//the menu (or menu item) in question.
+	$('.ws_custom_toggle').change(function(){
+		//Find the container
+		var my_container = $(this).parents('.ws_container:first');
+		if ( $(this).is(':checked') ){
+			addMenuFlag(my_container, 'custom_item');
+		} else {
+			removeMenuFlag(my_container, 'custom_item');
+		}
+	});
 }
 
 function outputTopMenu(menu, filename, ind){
 	id = 'topmenu-'+ind;
 	submenu_id = 'submenu-'+ind;
 	
-	//menu = menu_obj[filename];
-	
 	var subclass = '';
-	//Apply subclasses based on the item's  state 
-	if ( menu.separator /*(!menu.defaults.menu_title) && (!menu.menu_title)*/ ) {
+	if ( menu.separator ) {
 		subclass = subclass + ' ws_menu_separator';
 	}
-	if (menu.missing) {
-		subclass = subclass + ' ws_missing';
-	}
-	if (menu.hidden) {
-		subclass = subclass + ' ws_hidden';
-	}
-	if (menu.unused) {
-		subclass = subclass + ' ws_unused';
-	}
 	
+	//Create the menu HTML
 	var s = '<div id="'+id+'" class="ws_container ws_menu '+subclass+'" submenu_id="'+submenu_id+'">'+
 			'<div class="ws_item_head">'+
 				'<a class="ws_edit_link"> </a>'+
+				'<div class="ws_flag_container"> </div>'+
 				'<span class="ws_item_title">'+
 					((menu.menu_title!=null)?menu.menu_title:menu.defaults.menu_title)+
 				'&nbsp;</span>'+
@@ -113,7 +113,22 @@ function outputTopMenu(menu, filename, ind){
 			'<div class="ws_editbox" style="display: none;">'+buildEditboxFields(menu)+'</div>'+
 		'</div>';
 	
-	$('#ws_menu_box').append(s);
+	var menu_obj = $(s).appendTo('#ws_menu_box');
+	
+	//Apply flags based on the item's state
+	if (menu.missing && !menu.custom) {
+		addMenuFlag(menu_obj, 'missing');
+	}
+	if (menu.hidden) {
+		addMenuFlag(menu_obj, 'hidden');
+	}
+	if (menu.unused) {
+		addMenuFlag(menu_obj, 'unused');
+	}
+	if (menu.custom) {
+		addMenuFlag(menu_obj, 'custom_item');
+	}
+	
 	//Create a container for menu items, even if there are none
 	$('#ws_submenu_box').append('<div class="ws_submenu" id="'+submenu_id+'" style="display:none;"></div>');
 	
@@ -131,27 +146,32 @@ function outputTopMenu(menu, filename, ind){
 function outputMenuEntry(entry, ind, parent){
 	if (!entry.defaults) return;
 	
-	var subclass = '';
-	//Apply subclasses based on the item's  state 
-	if (entry.missing) {
-		subclass = subclass + ' ws_missing';
+	var item = $(
+			'<div class="ws_container ws_item">'+
+				'<div class="ws_item_head">'+
+					'<a class="ws_edit_link"> </a>'+
+					'<div class="ws_flag_container"> </div>'+
+					'<span class="ws_item_title">'+
+						((entry.menu_title!=null)?entry.menu_title:entry.defaults.menu_title)+
+					'&nbsp;</span>'+
+				'</div>'+
+				'<div class="ws_editbox" style="display:none;">'+buildEditboxFields(entry)+'</div>'+
+			'<div>'
+		).appendTo('#'+parent)
+		
+	//Apply flags based on the item's state
+	if (entry.missing && !entry.custom) {
+		addMenuFlag(item, 'missing');
 	}
 	if (entry.hidden) {
-		subclass = subclass + ' ws_hidden';
+		addMenuFlag(item, 'hidden');
 	}
 	if (entry.unused) {
-		subclass = subclass + ' ws_unused';
+		addMenuFlag(item, 'unused');
 	}
-	
-	var item = $('#'+parent).append('<div class="ws_container ws_item '+subclass+'">'+
-			'<div class="ws_item_head">'+
-				'<a class="ws_edit_link"> </a>'+
-				'<span class="ws_item_title">'+
-					((entry.menu_title!=null)?entry.menu_title:entry.defaults.menu_title)+
-				'&nbsp;</span>'+
-			'</div>'+
-			'<div class="ws_editbox" style="display:none;">'+buildEditboxFields(entry)+'</div>'+
-		'<div>');
+	if (entry.custom) {
+		addMenuFlag(item, 'custom_item');
+	}
 }
 
 function buildEditboxField(entry, field_name, field_caption){
@@ -181,6 +201,19 @@ function buildEditboxFields(entry){
 	for (var field_name in fields){
 		s = s + buildEditboxField(entry, field_name, fields[field_name]);
 	}
+	
+	//Add the "Custom item" checkbox
+	var is_custom = false;
+	if ( typeof(entry['custom']) != 'undefined' ){
+		is_custom = entry['custom'];
+	}
+	s = s + 
+		'<div class="ws_edit_field">'+
+			'<label title="Custom items are visible even if they\'re not present in the default WordPress menu">'+
+				'<input type="checkbox" class="ws_custom_toggle"'+
+				(is_custom?' checked="checked"':'')+ '> Custom</label>'+
+		'</div>';
+		
 	return s;		
 }
 
@@ -202,9 +235,11 @@ function encodeMenuAsJSON(){
 		
 		var filename = $(this).find('.ws_edit_field[field_name="file"] input').val();
 		//Check if this is a separator
-		if (filename==''){
-			filename = 'separator_'+separator_count+'_';
+		if ( $(this).hasClass('ws_menu_separator') ){
 			menu_obj.separator = true;
+			if ( filename=='' ) {
+				filename = 'separator_'+separator_count+'_';
+			}
 			separator_count++;
 		}
 		
@@ -226,10 +261,10 @@ function encodeMenuAsJSON(){
 			
 		});
 		//Check if the menu is hidden
-		if ($(this).hasClass('ws_hidden')){
-			menu_obj['hidden'] = true;
-		}
-		
+		menu_obj.hidden = $(this).hasClass('ws_hidden'); 
+		//Check if this is a custom menu
+		menu_obj.custom = $(this).hasClass('ws_custom_item');
+
 		menu_obj.items = {};
 		
 		var item_position = 0;
@@ -267,6 +302,9 @@ function encodeMenuAsJSON(){
 			if ($(this).hasClass('ws_hidden')){
 				item.hidden = true;
 			}
+			//Check if this is a custom item
+			item.custom = $(this).hasClass('ws_custom_item');
+			
 			//Save the item in the parent menu  
 			menu_obj.items[filename] = item;
 		});
@@ -280,6 +318,58 @@ function encodeMenuAsJSON(){
 	return $.toJSON(data);
 }
 
+var item_flags = {
+	'custom_item' : 'This is a custom menu item',
+	'unused' : 'This item was automatically (re)inserted into your custom menu because it is present in the default WordPress menu',
+	'missing' : 'This item is not present in the default WordPress menu. Tick the &quot;Custom&quot; checkbox if you want it to be visible anyway.',
+	'hidden' : 'This item is hidden' 
+}
+
+//These function manipulate the menu flags (e.g. hidden, custom, etc)
+function addMenuFlag(item, flag){
+	item = $(item);
+	
+	var item_class = 'ws_' + flag;
+	var img_class = 'ws_' + flag + '_flag';
+	
+	item.addClass(item_class);
+	//Add the flag image
+	var flag_container = item.find('.ws_flag_container');
+	if ( flag_container.find('.' + img_class).length == 0 ){
+		flag_container.append('<div class="ws_flag '+img_class+'" title="'+item_flags[flag]+'"></div>');
+	}
+}
+
+function removeMenuFlag(item, flag){
+	item = $(item);
+	var item_class = 'ws_' + flag;
+	var img_class = 'ws_' + flag + '_flag';
+	
+	item.removeClass('ws_' + flag);
+	item.find('.' + img_class).remove();
+}
+
+function toggleMenuFlag(item, flag){
+	if (menuHasFlag(item, flag)){
+		removeMenuFlag(item, flag);
+	} else {
+		addMenuFlag(item, flag);
+	}
+}
+
+function menuHasFlag(item, flag){
+	return $(item).hasClass('ws_'+flag);
+}
+
+function clearMenuFlags(item){
+	item = $(item);
+	item.find('.ws_flag').remove();
+	for(var flag in item_flags){
+		item.removeClass('ws_'+flag);
+	}	
+}
+
+//Cut & paste stuff
 var menu_in_clipboard = null;
 var submenu_in_clipboard = null;
 var item_in_clipboard = null;
@@ -304,13 +394,19 @@ $(document).ready(function(){
 		var selection = $('#ws_menu_box .ws_active');
 		if (!selection.length) return;
 		
-		//Mark the menu as hidden
-		selection.toggleClass('ws_hidden');
+		//Mark the menu as hidden/visible
+		//selection.toggleClass('ws_hidden');
+		toggleMenuFlag(selection, 'hidden');
+		
 		//Also mark all of it's submenus as hidden/visible
-		if (selection.hasClass('ws_hidden')){
-			$('#' + selection.attr('submenu_id') + ' .ws_item').addClass('ws_hidden');
+		if ( menuHasFlag(selection,'hidden') ){
+			$('#' + selection.attr('submenu_id') + ' .ws_item').each(function(){
+				addMenuFlag(this, 'hidden');
+			});
 		} else {
-			$('#' + selection.attr('submenu_id') + ' .ws_item').removeClass('ws_hidden');
+			$('#' + selection.attr('submenu_id') + ' .ws_item').each(function(){
+				removeMenuFlag(this, 'hidden');
+			});
 		}
 	});
 	
@@ -422,9 +518,13 @@ $(document).ready(function(){
 			dropOnEmpty: true,
 		});
 		
-		//Cleanup the menu's classes
-		menu.attr('class','ws_container ws_menu ws_missing');
+		//Clean up the menu's flags & classes
+		menu.attr('class','ws_container ws_menu');
+		clearMenuFlags(menu);
+		addMenuFlag(menu, 'custom_item');
 		
+		//Check the "Custom" checkbox
+		menu.find('.ws_custom_toggle').attr('checked', 'checked');		
 		
 		var temp_id = 'custom_menu_'+ws_paste_count;
 		//Assign a stub title
@@ -459,7 +559,7 @@ $(document).ready(function(){
 		if (!selection.length) return;
 		
 		//Mark the item as hidden
-		selection.toggleClass('ws_hidden');
+		toggleMenuFlag(selection, 'hidden');
 	});
 	
 	//Delete menu
@@ -532,8 +632,13 @@ $(document).ready(function(){
 		//Clone another item to use as a template (hack)
 		var menu = $('#ws_submenu_box .ws_item:first').clone(true);
 		
-		//Cleanup the items's classes
-		menu.attr('class','ws_container ws_item ws_missing');
+		//Cleanup the items's flags & classes
+		menu.attr('class','ws_container ws_item');
+		clearMenuFlags(menu);
+		addMenuFlag(menu, 'custom_item');
+		
+		//Check the "Custom" checkbox
+		menu.find('.ws_custom_toggle').attr('checked', 'checked');		
 		
 		var temp_id = 'custom_item_'+ws_paste_count;
 		//Assign a stub title
@@ -581,6 +686,5 @@ $(document).ready(function(){
 	});
 	
   });
-
 	
 })(jQuery);
