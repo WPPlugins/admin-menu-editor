@@ -1,10 +1,10 @@
 === Admin Menu Editor ===
 Contributors: whiteshadow
-Donate link: http://w-shadow.com/
+Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=A6P9S6CE3SRSW
 Tags: admin, dashboard, menu, security, wpmu
-Requires at least: 2.7.0
-Tested up to: 2.9.2
-Stable tag: 0.2
+Requires at least: 3.0
+Tested up to: 3.0
+Stable tag: 1.0
 
 Lets you directly edit the WordPress admin menu. You can re-order, hide or rename existing menus, add custom menus and more. 
 
@@ -13,43 +13,71 @@ Admin Menu Editor lets you manually edit the Dashboard menu. You can reorder the
 
 **Features**
 
+* Edit any existing menu - change the title, access rights, menu icon and so on. 
 * Sort menu items via drag & drop.
 * Move a menu item to a different submenu via cut & paste. 
-* Edit any existing menu - change the title, access rights, menu icon and so on. Note that you can't lower the required access rights, but you can change them to be more restrictive.
 * Hide/show any menu or menu item. A hidden menu is invisible to all users, including administrators.
-* Create custom menus that point to any part of the Dashboard. For example, you could create a new menu leading directly to the "Pending comments" page.
+* Create custom menus that point to any part of the Dashboard or an external URL.
+
+The [Pro version](http://wpplugins.com/plugin/146/admin-menu-editor-pro) of the plugin lets you also import/export menu configurations, make menu items open in a new window, and use [shortcodes](http://wpplugins.com/plugin/146/admin-menu-editor-pro?view=notes) in the Dashboard menu.
 
 [Suggest new features and improvements here](http://feedback.w-shadow.com/forums/58572-admin-menu-editor)
 
 **Known Issues**
 
 * If you delete any of the default menus they will reappear after saving. This is by design. To get rid of a menu for good, either hide it or set it's access rights to a higher level.
-* Custom menus will only show up in the final menu if the "Custom" box is checked. If some of your menu items are only visible in the editor but not the Dashboard menu itself, this is probably the reason.
-* A plugin's menu that is moved to a different submenu will not work unless you also include the parent file in the "File" field. For example, if the plugin's page was originally in the "Settings" menu and had the "File" field set to "my_plugin", you'll need to change it to "options-general.php?page=my_plugin" and tick the "Custom" checkbox after moving it to a different menu.
+* If one of your menu items is only visible in the editor but not the Dashboard menu itself, make sure its "Custom" checkbox is ticked. The plugin will usually do this for you when you create a new menu.
+* You can't lower a menu's required access rights, but you can change them to be more restrictive.
+
 
 == Installation ==
 
 **Normal installation**
 
-1. Download the admin-menu-editor.zip file to your local machine.
+1. Download the admin-menu-editor.zip file to your computer.
 1. Unzip the file.
 1. Upload the `admin-menu-editor` directory to your `/wp-content/plugins/` directory.
 1. Activate the plugin through the 'Plugins' menu in WordPress.
 
 That's it. You can access the the menu editor by going to *Settings -> Menu Editor*. The plugin will automatically load your current menu configuration the first time you run it.
 
-**WPMU/Multi-user installation**
+**WP MultiSite installation**
 
-If you have a WPMU site, you can also install Admin Menu Editor as a global plugin. This will enable you to edit the Dashboard menu for all blogs and users at once.
+If you have WordPress set up in multisite ("Network") mode, you can also install Admin Menu Editor as a global plugin. This will enable you to edit the Dashboard menu for all sites and users at once.
 
-1. Download the admin-menu-editor.zip file to your local machine.
+1. Download the admin-menu-editor.zip file to your computer.
 1. Unzip the file.
-1. Upload the `admin-menu-editor` directory to your `/wp-content/mu-plugins/` directory.
-1. Move the `admin-menu-editor-mu.php` file from `admin-menu-editor` to `/wp-content/mu-plugins/`.
+1. Create a new directory named `mu-plugins` in your site's `wp-content` directory (unless it already exists).
+1. Upload the `admin-menu-editor` directory to `/wp-content/mu-plugins/`.
+1. Move `admin-menu-editor-mu.php` from `admin-menu-editor/includes` to `/wp-content/mu-plugins/`.
 
-*Note : It is currently not possible to install this plugin both as a normal plugin and as a mu-plugin on the same site.*
+Plugins installed in the `mu-plugins` directory are treated as "always on", so you don't need to explicitly activate the menu editor. Just go to *Settings -> Menu Editor* and start customizing your admin menu :)
+
+*Notes* 
+* Instead of installing Admin Menu Editor in `mu-plugins`, you can also install it normally and then activate it globally via "Network Activate". However, this will make the plugin visible to normal users when it is inactive (e.g. during upgrades).
+* When Admin Menu Editor is installed in `mu-plugins` or activated via "Network Activate", only the "super admin" user can access the menu editor page. Other users will see the customized Dashboard menu, but be unable to edit it.
+* It is currently not possible to install Admin Menu Editor as both a normal and global plugin on the same site.
+
 
 == Changelog ==
+
+= 1.0 =
+* Added a "Feedback" link.
+* Added a dropdown list of all roles and capabilities to the menu editor.
+* Added toolbar buttons for sorting menu items alphabetically.
+* New "Add separator" button.
+* New separator graphics.
+* Minimum requirements upped to WP 3.0.
+* Compatibility with WP 3.0 MultiSite mode.
+* Plugin pages moved to different menus no longer stop working.
+* Fixed moved pages not having a window title.
+* Hide advanced menu fields by default (can be turned off in Screen Options).
+* Changed a lot of UI text to be a bit more intuitive.
+* In emergencies, administrators can now reset the custom menu by going to http:://example.com/wp-admin/?reset\_admin\_menu=1
+* Fixed the "Donate" link in readme.txt
+* Unbundle the JSON.php JSON parser/encoder and use the built-in class-json.php instead.
+* Use the native JSON decoding routine if it's available.
+* Replaced the cryptic "Cannot redeclare whatever" activation error message with a more useful one.
 
 = 0.2 =
 * Provisional WPMU support.
