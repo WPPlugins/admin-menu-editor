@@ -130,18 +130,18 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
    * @return void
    */
 	function enqueue_scripts(){
-		wp_enqueue_script('jquery');
-        wp_enqueue_script('jquery-ui-sortable');
-        wp_enqueue_script('jquery-ui-dialog');
-        wp_enqueue_script('jquery-form');
-
 		//jQuery JSON plugin
 		wp_enqueue_script('jquery-json', $this->plugin_dir_url.'/js/jquery.json-1.3.js', array('jquery'), '1.3');
 		//jQuery sort plugin
 		wp_enqueue_script('jquery-sort', $this->plugin_dir_url.'/js/jquery.sort.js', array('jquery'));
 		
 		//Editor's scipts
-        wp_enqueue_script('menu-editor', $this->plugin_dir_url.'/js/menu-editor.js', array('jquery'), '1.0');
+        wp_enqueue_script(
+			'menu-editor', 
+			$this->plugin_dir_url.'/js/menu-editor.js', 
+			array('jquery', 'jquery-ui-sortable', 'jquery-ui-dialog', 'jquery-form'), 
+			'1.0'
+		);
 	}
 	
   /**
@@ -686,9 +686,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 				continue;
 			};
 			
-			//Skip hidden entries
-			if (!empty($topmenu['hidden'])) continue;
-			
 			//Skip leading menu separators. Fixes a superfluous separator showing up
 			//in WP 3.0 (multisite mode) when there's a custom menu and the current user
 			//can't access its first item ("Super Admin").
@@ -696,9 +693,14 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			
 			$first_nonseparator_found = true;
 			
-			//Build the WP item structure, using defaults where necessary
+			//Apply defaults & filters
 			$topmenu = $this->apply_defaults($topmenu);
 			$topmenu = $this->apply_menu_filters($topmenu, 'menu');
+			
+			//Skip hidden entries
+			if (!empty($topmenu['hidden'])) continue;
+			
+			//Build the menu structure that WP expects
 			$menu[] = array(
 					$topmenu['menu_title'],
 					$topmenu['access_level'],
@@ -720,10 +722,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 					//Skip missing items, unless they're user-created
 					$custom = $this->get_menu_field($item, 'custom', false);
 					if ( !empty($item['missing']) && !$custom ) continue;
-					//Skip hidden items
-					if (!empty($item['hidden'])) {
-						continue;
-					}
 					
 					//Special case : plugin pages that have been moved to a different menu.
 					//If the file field hasn't already been modified, we'll need to adjust it
@@ -741,6 +739,12 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 					
 					$item = $this->apply_defaults($item);
 					$item = $this->apply_menu_filters($item, 'submenu', $topmenu['file']);
+					
+					//Skip hidden items
+					if (!empty($item['hidden'])) {
+						continue;
+					}
+					
 					$submenu[$topmenu['file']][] = array(
 						$item['menu_title'],
 						$item['access_level'],
@@ -756,6 +760,39 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		}
 		
 		return array($menu, $submenu, $title_lookup);
+	}
+	
+	/**
+	 * Prevent the "Menu Editor" menu item from becoming inaccessible.
+	 * 
+	 * @param array $item
+	 * @return array
+	 */
+	function hook_custom_admin_submenu($item){
+		//To stop the user from accidentally shooting themselves in the foot, we make
+		//any dangerous changes made to the "Menu Editor" menu have no effect.
+		if ( !empty($item['file']) && ($item['file'] == 'menu_editor') ){
+			//Reset the important fields back to the default values.
+			$item['access_level'] = null;
+			$item['page_title'] = null;
+			$item['window_title'] = null;
+			$item = $this->apply_defaults($item);
+			$item['hidden'] = false; //Can't hide me!
+		}
+		return $item;
+	}
+	
+	/**
+	 * Prevent the menu that contains the "Menu Editor" entry from being hidden.
+	 * 
+	 * @param array $menu
+	 * @return array
+	 */
+	function hook_custom_admin_menu($menu){
+		if ( !empty($menu['items']) && array_key_exists('menu_editor', $menu['items']) ){
+			$menu['hidden'] = false;
+		}
+		return $menu;
 	}
 	
   /**
@@ -870,6 +907,10 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	natcasesort($all_capabilities);
 	
 	$all_roles = $this->get_all_roles();
+	//Multi-site installs also get the virtual "Super Admin" role
+	if ( is_multisite() ){
+		$all_roles['super_admin'] = 'Super Admin';
+	}
 	asort($all_roles);
 ?>
 <div id='ws_menu_editor'>
@@ -1058,7 +1099,23 @@ window.wsMenuEditorPro = false; //Will be overwritten if extras are loaded
 		
 		return $roles;
 	}
-	
+
+	/**
+	 * Create a virtual 'super_admin' capability that only super admins have.
+	 * This function accomplishes that by by filtering 'user_has_cap' calls.
+	 * 
+	 * @param array $allcaps All capabilities belonging to the current user, cap => true/false.
+	 * @param array $required_caps The required capabilities.
+	 * @param array $args The capability passed to current_user_can, the current user's ID, and other args.
+	 * @return array Filtered version of $allcaps
+	 */
+	function hook_user_has_cap($allcaps, $required_caps, $args){
+		if ( in_array('super_admin', $required_caps) ){
+			$allcaps['super_admin'] = is_multisite() && is_super_admin($args[1]);
+		}
+		return $allcaps;
+	}
+
   /**
    * Output the JavaScript that adds the "Feedback" widget to screen meta.
    *

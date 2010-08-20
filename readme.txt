@@ -3,8 +3,8 @@ Contributors: whiteshadow
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=A6P9S6CE3SRSW
 Tags: admin, dashboard, menu, security, wpmu
 Requires at least: 3.0
-Tested up to: 3.0
-Stable tag: 1.0
+Tested up to: 3.1-alpha
+Stable tag: 1.0.1
 
 Lets you directly edit the WordPress admin menu. You can re-order, hide or rename existing menus, add custom menus and more. 
 
@@ -23,12 +23,12 @@ The [Pro version](http://wpplugins.com/plugin/146/admin-menu-editor-pro) of the 
 
 [Suggest new features and improvements here](http://feedback.w-shadow.com/forums/58572-admin-menu-editor)
 
-**Known Issues**
+**Notes**
 
 * If you delete any of the default menus they will reappear after saving. This is by design. To get rid of a menu for good, either hide it or set it's access rights to a higher level.
 * If one of your menu items is only visible in the editor but not the Dashboard menu itself, make sure its "Custom" checkbox is ticked. The plugin will usually do this for you when you create a new menu.
 * You can't lower a menu's required access rights, but you can change them to be more restrictive.
-
+* In case of emergency, you can reset the menu configuration back to the default by going to http://example.com/wp-admin/?reset\_admin\_menu=1
 
 == Installation ==
 
@@ -61,6 +61,11 @@ Plugins installed in the `mu-plugins` directory are treated as "always on", so y
 
 == Changelog ==
 
+= 1.0.1 =
+* Added "Super Admin" to the "Required capability" dropdown.
+* Prevent users from accidentally making the menu editor inaccessible.
+* WordPress 3.0.1 compatibility made official.
+
 = 1.0 =
 * Added a "Feedback" link.
 * Added a dropdown list of all roles and capabilities to the menu editor.
@@ -73,7 +78,7 @@ Plugins installed in the `mu-plugins` directory are treated as "always on", so y
 * Fixed moved pages not having a window title.
 * Hide advanced menu fields by default (can be turned off in Screen Options).
 * Changed a lot of UI text to be a bit more intuitive.
-* In emergencies, administrators can now reset the custom menu by going to http:://example.com/wp-admin/?reset\_admin\_menu=1
+* In emergencies, administrators can now reset the custom menu by going to http://example.com/wp-admin/?reset\_admin\_menu=1
 * Fixed the "Donate" link in readme.txt
 * Unbundle the JSON.php JSON parser/encoder and use the built-in class-json.php instead.
 * Use the native JSON decoding routine if it's available.
