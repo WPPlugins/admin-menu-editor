@@ -134,13 +134,15 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		wp_enqueue_script('jquery-json', $this->plugin_dir_url.'/js/jquery.json-1.3.js', array('jquery'), '1.3');
 		//jQuery sort plugin
 		wp_enqueue_script('jquery-sort', $this->plugin_dir_url.'/js/jquery.sort.js', array('jquery'));
+		//jQuery UI Droppable
+		wp_enqueue_script('jquery-ui-droppable');
 		
 		//Editor's scipts
         wp_enqueue_script(
 			'menu-editor', 
 			$this->plugin_dir_url.'/js/menu-editor.js', 
 			array('jquery', 'jquery-ui-sortable', 'jquery-ui-dialog', 'jquery-form'), 
-			'1.0'
+			'1.1'
 		);
 	}
 	
@@ -150,7 +152,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
    * @return void
    */
 	function enqueue_styles(){
-		wp_enqueue_style('menu-editor-style', $this->plugin_dir_url . '/css/menu-editor.css', array(), '1.0');
+		wp_enqueue_style('menu-editor-style', $this->plugin_dir_url . '/css/menu-editor.css', array(), '1.1');
 	}
 
   /**
@@ -245,6 +247,33 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
    */
 	function hook_admin_xml_ns(){
 		global $title;
+		if ( empty($title) ){
+			$title = $this->get_real_page_title();
+		}		
+	}
+	
+	/**
+	 * Fix the page title for move plugin pages.
+	 * The 'admin_title' filter is only available in WP 3.1+
+	 * 
+	 * @param string $admin_title The current admin title.
+	 * @param string $title The current page title. 
+	 * @return string New admin title.
+	 */
+	function hook_admin_title($admin_title, $title){
+		if ( empty($title) ){
+			$admin_title = $this->get_real_page_title() . $admin_title;
+		}
+		return $admin_title;
+	}
+	
+	/**
+	 * Get the correct page title for a plugin page that's been moved to a different menu.
+	 *  
+	 * @return string
+	 */
+	function get_real_page_title(){
+		global $title;
 		global $pagenow;
 		global $plugin_page;
 		
@@ -253,8 +282,11 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			if ( isset($this->title_lookups[$file]) ){
 				$title = esc_html( strip_tags( $this->title_lookups[$file] ) );
 			}
-		}		
-	}
+		}
+		
+		return $title;
+	}	
+	
 
   /**
    * Loop over the Dashboard submenus and remove pages for which the current user does not have privs.
@@ -762,39 +794,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		return array($menu, $submenu, $title_lookup);
 	}
 	
-	/**
-	 * Prevent the "Menu Editor" menu item from becoming inaccessible.
-	 * 
-	 * @param array $item
-	 * @return array
-	 */
-	function hook_custom_admin_submenu($item){
-		//To stop the user from accidentally shooting themselves in the foot, we make
-		//any dangerous changes made to the "Menu Editor" menu have no effect.
-		if ( !empty($item['file']) && ($item['file'] == 'menu_editor') ){
-			//Reset the important fields back to the default values.
-			$item['access_level'] = null;
-			$item['page_title'] = null;
-			$item['window_title'] = null;
-			$item = $this->apply_defaults($item);
-			$item['hidden'] = false; //Can't hide me!
-		}
-		return $item;
-	}
-	
-	/**
-	 * Prevent the menu that contains the "Menu Editor" entry from being hidden.
-	 * 
-	 * @param array $menu
-	 * @return array
-	 */
-	function hook_custom_admin_menu($menu){
-		if ( !empty($menu['items']) && array_key_exists('menu_editor', $menu['items']) ){
-			$menu['hidden'] = false;
-		}
-		return $menu;
-	}
-	
   /**
    * Upgrade a menu tree to the currently used structure
    * Does nothing if the menu is already up to date.
@@ -849,6 +848,15 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		$url = remove_query_arg('noheader');
 
 		if ($data){
+		    //Ensure the user doesn't change the required capability to something they themselves don't have.
+            if ( isset($data['options-general.php']['items']['menu_editor']) ){
+                $item = $data['options-general.php']['items']['menu_editor'];
+                if ( !empty($item['access_level']) && !current_user_can($item['access_level']) ){
+                    $item['access_level'] = null;
+                    $data['options-general.php']['items']['menu_editor'] = $item;
+                }
+            }
+          
 			//Save the custom menu
 			$this->options['custom_menu'] = $data;
 			$this->save_options();
@@ -984,7 +992,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 
 <?php
 	//Createa a pop-up capability selector
-	$capSelector = array('<select id="ws_cap_selector" size="10">');
+	$capSelector = array('<select id="ws_cap_selector" class="ws_dropdown" size="10">');
 	
 	$capSelector[] = '<optgroup label="Roles">';
  	foreach($all_roles as $role_id => $role_name){
@@ -1008,6 +1016,39 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
  	$capSelector[] = '</select>';
  	
  	echo implode("\n", $capSelector);
+
+ 	//Create a pop-up page selector
+ 	$pageSelector = array('<select id="ws_page_selector" class="ws_dropdown" size="10">');
+ 	foreach($default_menu as $toplevel){
+ 		if ( $toplevel['separator'] ) continue;
+ 		
+ 		$top_title = strip_tags( preg_replace('@<span[^>]*>.*</span>@i', '', $this->get_menu_field($toplevel, 'menu_title')) );
+ 		
+ 		if ( empty($toplevel['items'])) {
+ 			//This menu has no items, so it can only link to itself
+ 			$pageSelector[] = sprintf(
+			 	'<option value="%s">%s -&gt; %s</option>',
+			 	esc_attr($this->get_menu_field($toplevel, 'file')),
+			 	$top_title,
+			 	$top_title
+		 	);
+		} else {
+			//When a menu has some items, it's own URL is ignored by WP and the first item is used instead.
+		 	foreach($toplevel['items'] as $subitem){
+		 		$sub_title = strip_tags( preg_replace('@<span[^>]*>.*</span>@i', '', $this->get_menu_field($subitem, 'menu_title')) );
+		 		
+		 		$pageSelector[] = sprintf(
+				 	'<option value="%s">%s -&gt; %s</option>',
+				 	esc_attr($this->get_menu_field($subitem, 'file')),
+				 	$top_title,
+				 	$sub_title		 	
+			 	);
+		 	}
+	 	}
+ 	}
+ 	
+ 	$pageSelector[] = '</select>';
+ 	echo implode("\n", $pageSelector);
 ?>
 
 <span id="ws-ame-screen-meta-contents" style="display:none;">
