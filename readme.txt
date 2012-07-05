@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_i
 Tags: admin, dashboard, menu, security, wpmu
 Requires at least: 3.0
 Tested up to: 3.4.1
-Stable tag: 1.1.8
+Stable tag: 1.1.9
 
 Lets you edit the WordPress admin menu. You can re-order, hide or rename menus, add custom menus and more. 
 
@@ -55,6 +55,11 @@ Plugins installed in the `mu-plugins` directory are treated as "always on", so y
 * When Admin Menu Editor is installed in `mu-plugins` or activated via "Network Activate", only the "super admin" user can access the menu editor page. Other users will see the customized Dashboard menu, but be unable to edit it.
 * It is currently not possible to install Admin Menu Editor as both a normal and global plugin on the same site.
 
+== Screenshots ==
+
+1. Plugin interface
+2. A sample menu created by the plugin
+3. Re-ordering menu items via drag and drop
 
 == Changelog ==
 
@@ -152,3 +157,8 @@ Plugins installed in the `mu-plugins` directory are treated as "always on", so y
 * First release on wordpress.org
 * Moved all images into a separate directory.
 * Added a readme.txt
+
+== Upgrade Notice ==
+
+= 1.1.9 =
+Optional upgrade. Just adds a couple of screenshots for the WordPress.org plugin description.
