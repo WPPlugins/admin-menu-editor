@@ -33,10 +33,30 @@ $hide_button_extra_tooltip = 'When "All" is selected, this will hide the menu fr
 
 //Output the "Upgrade to Pro" message
 if ( !apply_filters('admin_menu_editor_is_pro', false) ){
+	//Pseudo-randomly decide whether to show the VAC link.
+	$is_vac_link_visible = (hexdec( substr(md5(get_site_url() . 'vc3'), -3) ) % 100) <= 20; //20% of sites will see it.
 	?>
 	<script type="text/javascript">
 	(function($){
-		$('#screen-meta-links').append(
+		var screenLinks = $('#screen-meta-links'),
+			showVacLink = (<?php echo $is_vac_link_visible ? 'true' : 'false' ?>);
+
+		if (showVacLink) {
+			screenLinks.append(
+				$('<div>', {
+					'class' : 'custom-screen-meta-link-wrap',
+					'id'    : 'ws-visual-admin-customizer-ad'
+				}).append($('<a>', {
+					'href'  : 'https://wordpress.org/plugins/visual-admin-customizer/',
+					'class' : 'show-settings custom-screen-meta-link',
+					'title' : 'A free plugin for customizing the WordPress admin interface',
+					'target': '_blank',
+					'text'  : 'Visual Admin Customizer'
+				}))
+			);
+		}
+
+		screenLinks.append(
 			'<div id="ws-pro-version-notice" class="custom-screen-meta-link-wrap">' +
 				'<a href="http://adminmenueditor.com/upgrade-to-pro/?utm_source=Admin%2BMenu%2BEditor%2Bfree&utm_medium=text_link&utm_content=top_upgrade_link&utm_campaign=Plugins" id="ws-pro-version-notice-link" class="show-settings custom-screen-meta-link" target="_blank" title="View Pro version details">Upgrade to Pro</a>' +
 			'</div>'
@@ -52,9 +72,7 @@ if ( !apply_filters('admin_menu_editor_is_pro', false) ){
 
 <?php
 if ( !empty($_GET['message']) ){
-	if ( intval($_GET['message']) == 1 ){
-		echo '<div id="message" class="updated notice is-dismissible"><p><strong>Settings saved.</strong></p></div>';
-	} elseif ( intval($_GET['message']) == 2 ) {
+	if ( intval($_GET['message']) == 2 ) {
 		echo '<div id="message" class="error"><p><strong>Failed to decode input! The menu wasn\'t modified.</strong></p></div>';
 	}
 }
@@ -230,9 +248,12 @@ function ame_output_sort_buttons($icons) {
 	<div class="ws_basic_container">
 
 		<div class="ws_main_container" id="ws_editor_sidebar">
-		<form method="post" action="<?php echo admin_url('options-general.php?page=menu_editor&noheader=1'); ?>" id='ws_main_form' name='ws_main_form'>
+		<form method="post" action="<?php echo esc_attr(add_query_arg('noheader', '1', $editor_data['current_tab_url'])); ?>" id='ws_main_form' name='ws_main_form'>
 			<?php wp_nonce_field('menu-editor-form'); ?>
 			<input type="hidden" name="action" value="save_menu">
+			<?php
+			printf('<input type="hidden" name="config_id" value="%s">', esc_attr($editor_data['menu_config_id']));
+			?>
 			<input type="hidden" name="data" id="ws_data" value="">
 			<input type="hidden" name="data_length" id="ws_data_length" value="">
 			<input type="hidden" name="selected_actor" id="ws_selected_actor" value="">
@@ -487,7 +508,7 @@ function ame_output_sort_buttons($icons) {
 	}
 
 	$defaultIconImages = array(
-		'images/generic.png',
+		admin_url('images/generic.png'),
 	);
 	foreach($defaultIconImages as $icon) {
 		printf(
