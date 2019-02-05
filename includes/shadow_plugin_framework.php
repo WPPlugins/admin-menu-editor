@@ -314,15 +314,15 @@ class MenuEd_ShadowPluginFramework {
 			$filename = $this->plugin_file;
 		}
 
-		$muPluginDir = realpath(WPMU_PLUGIN_DIR);
-		$filename = realpath($filename);
+		$normalizedMuPluginDir = realpath(WPMU_PLUGIN_DIR);
+		$normalizedFileName = realpath($filename);
 
 		//If realpath() fails, just normalize the syntax instead.
-		if ( empty($muPluginDir) || empty($filename) ) {
-			$muPluginDir = wp_normalize_path($muPluginDir);
-			$filename = wp_normalize_path($filename);
+		if ( empty($normalizedFileName) || empty($normalizedFileName) ) {
+			$normalizedMuPluginDir = wp_normalize_path(WPMU_PLUGIN_DIR);
+			$normalizedFileName = wp_normalize_path($filename);
 		}
-		return (strpos( $filename, $muPluginDir ) !== false);
+		return (strpos( $normalizedFileName, $normalizedMuPluginDir ) !== false);
 	}
 	
 	/**
