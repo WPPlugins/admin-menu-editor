@@ -10,7 +10,7 @@ $itemText: #23282D; //WordPress default.
 
 $horizontalPadding: 7px;
 $headVerticalPadding: 7px;
-$itemWidth: 304px;
+$itemWidth: 298px;
 $itemMarginBottom: 9px;
 
 $selectedItemBackground: #c7c7c7;
@@ -59,6 +59,15 @@ $mainContainerWidth: $itemWidth + $columnPadding * 2;
 	.ws_item_head {
 		border: 1px solid $itemBorder;
 		padding: $headVerticalPadding 0 $headVerticalPadding $horizontalPadding;
+	}
+
+	.ws_flag_container {
+		//Hide low-importance flags. It's debatable (knowing which roles have custom permissions is useful
+		//when debugging configuration issues), but lets leave them hidden for now.
+		.ws_custom_actor_permissions_flag,
+		.ws_custom_flag {
+			display: none;
+		}
 	}
 }
 

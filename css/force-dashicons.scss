@@ -18,11 +18,7 @@
 
 	//Some plugins set the icon as a background image instead of a pseudo-element.
 	& > .wp-menu-image {
-		background-image: none !important;
-		position: static;
-	}
-	& > .wp-menu-image::before {
-		background-image: none !important;
+		background-image: none;
 	}
 
 	@import '_dashicons';

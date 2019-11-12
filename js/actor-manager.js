@@ -1,11 +1,21 @@
-"use strict";
-/// <reference types="@types/lodash" />
-/// <reference path="knockout.d.ts" />
+/// <reference path="lodash-3.10.d.ts" />
 /// <reference path="common.d.ts" />
-// noinspection ES6ConvertVarToLetConst -- Intentionally global variable
-var AmeActors;
-class AmeBaseActor {
-    constructor(id, displayName, capabilities, metaCapabilities = {}) {
+var __extends = (this && this.__extends) || (function () {
+    var extendStatics = function (d, b) {
+        extendStatics = Object.setPrototypeOf ||
+            ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+            function (d, b) { for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p]; };
+        return extendStatics(d, b);
+    };
+    return function (d, b) {
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+var AmeBaseActor = /** @class */ (function () {
+    function AmeBaseActor(id, displayName, capabilities, metaCapabilities) {
+        if (metaCapabilities === void 0) { metaCapabilities = {}; }
         this.displayName = '[Error: No displayName set]';
         this.groupActors = [];
         this.id = id;
@@ -22,7 +32,7 @@ class AmeBaseActor {
      * @param {string} capability
      * @returns {boolean|null}
      */
-    hasOwnCap(capability) {
+    AmeBaseActor.prototype.hasOwnCap = function (capability) {
         if (this.capabilities.hasOwnProperty(capability)) {
             return this.capabilities[capability];
         }
@@ -30,12 +40,9 @@ class AmeBaseActor {
             return this.metaCapabilities[capability];
         }
         return null;
-    }
-    getOwnCapabilities() {
-        return this.capabilities;
-    }
-    static getActorSpecificity(actorId) {
-        let actorType = actorId.substring(0, actorId.indexOf(':')), specificity;
+    };
+    AmeBaseActor.getActorSpecificity = function (actorId) {
+        var actorType = actorId.substring(0, actorId.indexOf(':')), specificity = 0;
         switch (actorType) {
             case 'role':
                 specificity = 1;
@@ -50,146 +57,123 @@ class AmeBaseActor {
                 specificity = 0;
         }
         return specificity;
-    }
-    toString() {
+    };
+    AmeBaseActor.prototype.toString = function () {
         return this.displayName + ' [' + this.id + ']';
-    }
-    getId() {
+    };
+    AmeBaseActor.prototype.getId = function () {
         return this.id;
-    }
-    getDisplayName() {
+    };
+    AmeBaseActor.prototype.getDisplayName = function () {
         return this.displayName;
+    };
+    return AmeBaseActor;
+}());
+var AmeRole = /** @class */ (function (_super) {
+    __extends(AmeRole, _super);
+    function AmeRole(roleId, displayName, capabilities, metaCapabilities) {
+        if (metaCapabilities === void 0) { metaCapabilities = {}; }
+        var _this = _super.call(this, 'role:' + roleId, displayName, capabilities, metaCapabilities) || this;
+        _this.name = roleId;
+        return _this;
     }
-    isUser() {
-        return false;
-    }
-}
-class AmeRole extends AmeBaseActor {
-    constructor(roleId, displayName, capabilities, metaCapabilities = {}) {
-        super('role:' + roleId, displayName, capabilities, metaCapabilities);
-        this.name = roleId;
-    }
-    hasOwnCap(capability) {
+    AmeRole.prototype.hasOwnCap = function (capability) {
         //In WordPress, a role name is also a capability name. Users that have the role "foo" always
         //have the "foo" capability. It's debatable whether the role itself actually has that capability
         //(WP_Role says no), but it's convenient to treat it that way.
         if (capability === this.name) {
             return true;
         }
-        return super.hasOwnCap(capability);
-    }
-    getRoleName() {
-        return this.name;
-    }
-}
-class AmeUser extends AmeBaseActor {
-    constructor(userLogin, displayName, capabilities, roles, isSuperAdmin = false, userId, metaCapabilities = {}) {
-        super('user:' + userLogin, displayName, capabilities, metaCapabilities);
-        this.userId = 0;
-        this.isSuperAdmin = false;
-        this.avatarHTML = '';
-        this.userLogin = userLogin;
-        this.roles = roles;
-        this.isSuperAdmin = isSuperAdmin;
-        this.userId = userId || 0;
-        if (this.isSuperAdmin) {
-            this.groupActors.push(AmeSuperAdmin.permanentActorId);
+        return _super.prototype.hasOwnCap.call(this, capability);
+    };
+    return AmeRole;
+}(AmeBaseActor));
+var AmeUser = /** @class */ (function (_super) {
+    __extends(AmeUser, _super);
+    function AmeUser(userLogin, displayName, capabilities, roles, isSuperAdmin, userId, metaCapabilities) {
+        if (isSuperAdmin === void 0) { isSuperAdmin = false; }
+        if (metaCapabilities === void 0) { metaCapabilities = {}; }
+        var _this = _super.call(this, 'user:' + userLogin, displayName, capabilities, metaCapabilities) || this;
+        _this.userId = 0;
+        _this.isSuperAdmin = false;
+        _this.avatarHTML = '';
+        _this.userLogin = userLogin;
+        _this.roles = roles;
+        _this.isSuperAdmin = isSuperAdmin;
+        _this.userId = userId || 0;
+        if (_this.isSuperAdmin) {
+            _this.groupActors.push(AmeSuperAdmin.permanentActorId);
         }
-        for (let i = 0; i < this.roles.length; i++) {
-            this.groupActors.push('role:' + this.roles[i]);
+        for (var i = 0; i < _this.roles.length; i++) {
+            _this.groupActors.push('role:' + _this.roles[i]);
         }
+        return _this;
     }
-    static createFromProperties(properties) {
-        let user = new AmeUser(properties.user_login, properties.display_name, properties.capabilities, properties.roles, properties.is_super_admin, properties.id, properties.meta_capabilities);
+    AmeUser.createFromProperties = function (properties) {
+        var user = new AmeUser(properties.user_login, properties.display_name, properties.capabilities, properties.roles, properties.is_super_admin, properties.hasOwnProperty('id') ? properties.id : null, properties.meta_capabilities);
         if (properties.avatar_html) {
             user.avatarHTML = properties.avatar_html;
         }
         return user;
+    };
+    return AmeUser;
+}(AmeBaseActor));
+var AmeSuperAdmin = /** @class */ (function (_super) {
+    __extends(AmeSuperAdmin, _super);
+    function AmeSuperAdmin() {
+        return _super.call(this, AmeSuperAdmin.permanentActorId, 'Super Admin', {}) || this;
     }
-    isUser() {
-        return true;
-    }
-    getRoleIds() {
-        return this.roles;
-    }
-}
-class AmeSuperAdmin extends AmeBaseActor {
-    constructor() {
-        super(AmeSuperAdmin.permanentActorId, 'Super Admin', {});
-    }
-    hasOwnCap(capability) {
+    AmeSuperAdmin.prototype.hasOwnCap = function (capability) {
         //The Super Admin has all possible capabilities except the special "do_not_allow" flag.
         return (capability !== 'do_not_allow');
-    }
-    getOwnCapabilities() {
-        //It's not meaningful to list all capabilities of the Super Admin, because they behave as if
-        //they have all capabilities including non-existent ones.
-        return null;
-    }
-}
-AmeSuperAdmin.permanentActorId = 'special:super_admin';
-class AmeActorManager {
-    constructor(roles, users, isMultisite = false, suspectedMetaCaps = {}) {
+    };
+    AmeSuperAdmin.permanentActorId = 'special:super_admin';
+    return AmeSuperAdmin;
+}(AmeBaseActor));
+var AmeActorManager = /** @class */ (function () {
+    function AmeActorManager(roles, users, isMultisite, suspectedMetaCaps) {
+        var _this = this;
+        if (isMultisite === void 0) { isMultisite = false; }
+        if (suspectedMetaCaps === void 0) { suspectedMetaCaps = {}; }
         this.roles = {};
         this.users = {};
-        this.specialActors = {};
         this.grantedCapabilities = {};
         this.isMultisite = false;
         this.exclusiveSuperAdminCapabilities = {};
         this.tagMetaCaps = {};
         this.suggestedCapabilities = [];
         this.isMultisite = !!isMultisite;
-        AmeActorManager._.forEach(roles, (roleDetails, id) => {
-            if (typeof id === 'undefined') {
-                return;
-            }
-            const role = new AmeRole(id, roleDetails.name, roleDetails.capabilities, AmeActorManager._.get(roleDetails, 'meta_capabilities', {}));
-            this.roles[role.name] = role;
+        AmeActorManager._.forEach(roles, function (roleDetails, id) {
+            var role = new AmeRole(id, roleDetails.name, roleDetails.capabilities, AmeActorManager._.get(roleDetails, 'meta_capabilities', {}));
+            _this.roles[role.name] = role;
         });
-        AmeActorManager._.forEach(users, (userDetails) => {
-            const user = AmeUser.createFromProperties(userDetails);
-            this.users[user.userLogin] = user;
+        AmeActorManager._.forEach(users, function (userDetails) {
+            var user = AmeUser.createFromProperties(userDetails);
+            _this.users[user.userLogin] = user;
         });
-        this.superAdmin = new AmeSuperAdmin();
+        if (this.isMultisite) {
+            this.superAdmin = new AmeSuperAdmin();
+        }
         this.suspectedMetaCaps = suspectedMetaCaps;
-        const exclusiveCaps = [
+        var exclusiveCaps = [
             'update_core', 'update_plugins', 'delete_plugins', 'install_plugins', 'upload_plugins', 'update_themes',
             'delete_themes', 'install_themes', 'upload_themes', 'update_core', 'edit_css', 'unfiltered_html',
             'edit_files', 'edit_plugins', 'edit_themes', 'delete_user', 'delete_users'
         ];
-        for (let i = 0; i < exclusiveCaps.length; i++) {
+        for (var i = 0; i < exclusiveCaps.length; i++) {
             this.exclusiveSuperAdminCapabilities[exclusiveCaps[i]] = true;
         }
-        const tagMetaCaps = [
+        var tagMetaCaps = [
             'manage_post_tags', 'edit_categories', 'edit_post_tags', 'delete_categories',
             'delete_post_tags'
         ];
-        for (let i = 0; i < tagMetaCaps.length; i++) {
+        for (var i = 0; i < tagMetaCaps.length; i++) {
             this.tagMetaCaps[tagMetaCaps[i]] = true;
         }
-        this.loggedInUserActor = new class extends AmeBaseActor {
-            constructor() {
-                super('special:logged_in_user', 'Logged In Users', {});
-            }
-            hasOwnCap(capability) {
-                //The only capability that *all* roles and users have is the special "exist" capability.
-                return (capability === 'exist');
-            }
-        };
-        this.anonymousUserActor = new class extends AmeBaseActor {
-            constructor() {
-                super('special:anonymous_user', 'Logged Out Users', {});
-            }
-            hasOwnCap() {
-                //Anonymous visitors usually have no capabilities.
-                return false;
-            }
-        };
-        this.addSpecialActor(this.loggedInUserActor);
-        this.addSpecialActor(this.anonymousUserActor);
     }
     // noinspection JSUnusedGlobalSymbols
-    actorCanAccess(actorId, grantAccess, defaultCapability = null) {
+    AmeActorManager.prototype.actorCanAccess = function (actorId, grantAccess, defaultCapability) {
+        if (defaultCapability === void 0) { defaultCapability = null; }
         if (grantAccess.hasOwnProperty(actorId)) {
             return grantAccess[actorId];
         }
@@ -197,65 +181,58 @@ class AmeActorManager {
             return this.hasCap(actorId, defaultCapability, grantAccess);
         }
         return true;
-    }
-    getActor(actorId) {
+    };
+    AmeActorManager.prototype.getActor = function (actorId) {
         if (actorId === AmeSuperAdmin.permanentActorId) {
             return this.superAdmin;
         }
-        const separator = actorId.indexOf(':'), actorType = actorId.substring(0, separator), actorKey = actorId.substring(separator + 1);
+        var separator = actorId.indexOf(':'), actorType = actorId.substring(0, separator), actorKey = actorId.substring(separator + 1);
         if (actorType === 'role') {
             return this.roles.hasOwnProperty(actorKey) ? this.roles[actorKey] : null;
         }
         else if (actorType === 'user') {
             return this.users.hasOwnProperty(actorKey) ? this.users[actorKey] : null;
         }
-        else if (this.specialActors.hasOwnProperty(actorId)) {
-            return this.specialActors[actorId];
-        }
         throw {
             name: 'InvalidActorException',
             message: "There is no actor with that ID, or the ID is invalid.",
             value: actorId
         };
-    }
-    actorExists(actorId) {
+    };
+    AmeActorManager.prototype.actorExists = function (actorId) {
         try {
             return (this.getActor(actorId) !== null);
         }
         catch (exception) {
-            const exceptionAsAny = exception;
-            if ((typeof exceptionAsAny === 'object')
-                && (exceptionAsAny !== null)
-                && (typeof exceptionAsAny.name === 'string')
-                && (exceptionAsAny.name === 'InvalidActorException')) {
+            if (exception.hasOwnProperty('name') && (exception.name === 'InvalidActorException')) {
                 return false;
             }
             else {
                 throw exception;
             }
         }
-    }
-    hasCap(actorId, capability, context) {
+    };
+    AmeActorManager.prototype.hasCap = function (actorId, capability, context) {
         context = context || {};
         return this.actorHasCap(actorId, capability, [context, this.grantedCapabilities]);
-    }
-    hasCapByDefault(actorId, capability) {
+    };
+    AmeActorManager.prototype.hasCapByDefault = function (actorId, capability) {
         return this.actorHasCap(actorId, capability);
-    }
-    actorHasCap(actorId, capability, contextList) {
+    };
+    AmeActorManager.prototype.actorHasCap = function (actorId, capability, contextList) {
         //It's like the chain-of-responsibility pattern.
-        //Everybody has the "exist" cap, and it can't be removed or overridden by plugins.
+        //Everybody has the "exist" cap and it can't be removed or overridden by plugins.
         if (capability === 'exist') {
             return true;
         }
         capability = this.mapMetaCap(capability);
-        let result = null;
+        var result = null;
         //Step #1: Check temporary context - unsaved caps, etc. Optional.
         //Step #2: Check granted capabilities. Default on, but can be skipped.
         if (contextList) {
             //Check for explicit settings first.
-            let actorValue, len = contextList.length;
-            for (let i = 0; i < len; i++) {
+            var actorValue = void 0, len = contextList.length;
+            for (var i = 0; i < len; i++) {
                 if (contextList[i].hasOwnProperty(actorId)) {
                     actorValue = contextList[i][actorId];
                     if (typeof actorValue === 'boolean') {
@@ -272,11 +249,11 @@ class AmeActorManager {
             }
         }
         //Step #3: Check owned/default capabilities. Always checked.
-        let actor = this.getActor(actorId);
+        var actor = this.getActor(actorId);
         if (actor === null) {
             return false;
         }
-        let hasOwnCap = actor.hasOwnCap(capability);
+        var hasOwnCap = actor.hasOwnCap(capability);
         if (hasOwnCap !== null) {
             return hasOwnCap;
         }
@@ -289,8 +266,8 @@ class AmeActorManager {
             }
             //Check if any of the user's roles have the capability.
             result = null;
-            for (let index = 0; index < actor.roles.length; index++) {
-                let roleHasCap = this.actorHasCap('role:' + actor.roles[index], capability, contextList);
+            for (var index = 0; index < actor.roles.length; index++) {
+                var roleHasCap = this.actorHasCap('role:' + actor.roles[index], capability, contextList);
                 if (roleHasCap !== null) {
                     result = result || roleHasCap;
                 }
@@ -303,8 +280,8 @@ class AmeActorManager {
             return null;
         }
         return false;
-    }
-    mapMetaCap(capability) {
+    };
+    AmeActorManager.prototype.mapMetaCap = function (capability) {
         if (capability === 'customize') {
             return 'edit_theme_options';
         }
@@ -322,161 +299,86 @@ class AmeActorManager {
             return 'edit_posts';
         }
         return capability;
-    }
-    /**
-     * Check if an actor might have a suspected meta capability.
-     *
-     * Returns NULL if the capability is not a detected meta capability, or if the actor ID is invalid.
-     */
-    maybeHasMetaCap(actorId, metaCapability) {
-        //Is this a meta capability?
-        if (!this.suspectedMetaCaps.hasOwnProperty(metaCapability)) {
-            return null;
-        }
-        const actor = this.getActor(actorId);
-        if (actor === null) {
-            return null;
-        }
-        //For some actors like the current user, we might already know whether they have
-        //the meta capability. The plugin checks that when opening the menu editor.
-        const hasOwnCap = actor.hasOwnCap(metaCapability);
-        if (hasOwnCap !== null) {
-            return { prediction: hasOwnCap };
-        }
-        const mappedCaps = this.suspectedMetaCaps[metaCapability];
-        //If we don't know what capabilities this meta capability maps to, we can't predict
-        //whether the actor has it or not.
-        if (mappedCaps.length < 1) {
-            return { prediction: null };
-        }
-        //Hacky workaround for invalid data from the server.
-        if (!(AmeActorManager._.isArray(mappedCaps))) {
-            if (console && console.warn) {
-                console.warn('AmeActorManager.maybeHasMetaCap: Invalid mapped capabilities for meta capability "'
-                    + metaCapability + '". Expected an array, got:', mappedCaps);
-            }
-            return { prediction: null };
-        }
-        //The actor needs to have all the mapped capabilities to have the meta capability.
-        for (const cap of mappedCaps) {
-            if (this.actorHasCap(actorId, cap) !== true) {
-                return { prediction: false };
-            }
-        }
-        return { prediction: true };
-    }
-    getSuspectedMetaCaps() {
-        return AmeActorManager._.keys(this.suspectedMetaCaps);
-    }
+    };
     /* -------------------------------
      * Roles
      * ------------------------------- */
-    getRoles() {
+    AmeActorManager.prototype.getRoles = function () {
         return this.roles;
-    }
-    roleExists(roleId) {
+    };
+    AmeActorManager.prototype.roleExists = function (roleId) {
         return this.roles.hasOwnProperty(roleId);
-    }
+    };
     ;
+    AmeActorManager.prototype.getSuperAdmin = function () {
+        return this.superAdmin;
+    };
     /* -------------------------------
      * Users
      * ------------------------------- */
-    getUsers() {
+    AmeActorManager.prototype.getUsers = function () {
         return this.users;
-    }
-    getUser(login) {
+    };
+    AmeActorManager.prototype.getUser = function (login) {
         return this.users.hasOwnProperty(login) ? this.users[login] : null;
-    }
-    addUsers(newUsers) {
-        AmeActorManager._.forEach(newUsers, (user) => {
-            this.users[user.userLogin] = user;
+    };
+    AmeActorManager.prototype.addUsers = function (newUsers) {
+        var _this = this;
+        AmeActorManager._.forEach(newUsers, function (user) {
+            _this.users[user.userLogin] = user;
         });
-    }
-    getGroupActorsFor(userLogin) {
+    };
+    AmeActorManager.prototype.getGroupActorsFor = function (userLogin) {
         return this.users[userLogin].groupActors;
-    }
-    /* -------------------------------
-     * Special actors
-     * ------------------------------- */
-    getSuperAdmin() {
-        return this.superAdmin;
-    }
-    /**
-     * Get the special actor that represents any logged-in user.
-     *
-     * Note: Not to be confused with the specific user that's currently logged in.
-     */
-    getGenericLoggedInUser() {
-        return this.loggedInUserActor;
-    }
-    getAnonymousUser() {
-        return this.anonymousUserActor;
-    }
-    addSpecialActor(actor) {
-        if (actor.getId() === AmeSuperAdmin.permanentActorId) {
-            throw 'The Super Admin actor is immutable and cannot be replaced.';
-        }
-        this.specialActors[actor.getId()] = actor;
-    }
+    };
     /* -------------------------------
      * Granted capability manipulation
      * ------------------------------- */
-    setGrantedCapabilities(newGrants) {
+    AmeActorManager.prototype.setGrantedCapabilities = function (newGrants) {
         this.grantedCapabilities = AmeActorManager._.cloneDeep(newGrants);
-    }
-    getGrantedCapabilities() {
+    };
+    AmeActorManager.prototype.getGrantedCapabilities = function () {
         return this.grantedCapabilities;
-    }
+    };
     /**
      * Grant or deny a capability to an actor.
      */
-    setCap(actor, capability, hasCap, sourceType, sourceName) {
+    AmeActorManager.prototype.setCap = function (actor, capability, hasCap, sourceType, sourceName) {
         this.setCapInContext(this.grantedCapabilities, actor, capability, hasCap, sourceType, sourceName);
-    }
-    setCapInContext(context, actor, capability, hasCap, sourceType, sourceName) {
+    };
+    AmeActorManager.prototype.setCapInContext = function (context, actor, capability, hasCap, sourceType, sourceName) {
         capability = this.mapMetaCap(capability);
-        const grant = sourceType ? [hasCap, sourceType, sourceName || null] : hasCap;
+        var grant = sourceType ? [hasCap, sourceType, sourceName || null] : hasCap;
         AmeActorManager._.set(context, [actor, capability], grant);
-    }
-    resetCapInContext(context, actor, capability) {
+    };
+    AmeActorManager.prototype.resetCapInContext = function (context, actor, capability) {
         capability = this.mapMetaCap(capability);
         if (AmeActorManager._.has(context, [actor, capability])) {
             delete context[actor][capability];
         }
-    }
-    /**
-     * Reset all capabilities granted to an actor.
-     * @param actor
-     * @return boolean TRUE if anything was reset or FALSE if the actor didn't have any granted capabilities.
-     */
-    resetActorCaps(actor) {
-        if (AmeActorManager._.has(this.grantedCapabilities, actor)) {
-            delete this.grantedCapabilities[actor];
-            return true;
-        }
-        return false;
-    }
+    };
     /**
      * Remove redundant granted capabilities.
      *
      * For example, if user "jane" has been granted the "edit_posts" capability both directly and via the Editor role,
      * the direct grant is redundant. We can remove it. Jane will still have "edit_posts" because she's an editor.
      */
-    pruneGrantedUserCapabilities() {
-        let _ = AmeActorManager._, pruned = _.cloneDeep(this.grantedCapabilities), context = [pruned];
-        let actorKeys = _(pruned).keys().filter((actorId) => {
+    AmeActorManager.prototype.pruneGrantedUserCapabilities = function () {
+        var _this = this;
+        var _ = AmeActorManager._, pruned = _.cloneDeep(this.grantedCapabilities), context = [pruned];
+        var actorKeys = _(pruned).keys().filter(function (actorId) {
             //Skip users that are not loaded.
-            const actor = this.getActor(actorId);
+            var actor = _this.getActor(actorId);
             if (actor === null) {
                 return false;
             }
             return (actor instanceof AmeUser);
         }).value();
-        _.forEach(actorKeys, (actor) => {
-            _.forEach(_.keys(pruned[actor]), (capability) => {
-                const grant = pruned[actor][capability];
+        _.forEach(actorKeys, function (actor) {
+            _.forEach(_.keys(pruned[actor]), function (capability) {
+                var grant = pruned[actor][capability];
                 delete pruned[actor][capability];
-                const hasCap = _.isArray(grant) ? grant[0] : grant, hasCapWhenPruned = !!this.actorHasCap(actor, capability, context);
+                var hasCap = _.isArray(grant) ? grant[0] : grant, hasCapWhenPruned = !!_this.actorHasCap(actor, capability, context);
                 if (hasCap !== hasCapWhenPruned) {
                     pruned[actor][capability] = grant; //Restore.
                 }
@@ -484,7 +386,7 @@ class AmeActorManager {
         });
         this.setGrantedCapabilities(pruned);
         return pruned;
-    }
+    };
     ;
     /**
      * Compare the specificity of two actors.
@@ -494,18 +396,18 @@ class AmeActorManager {
      *
      * @return {Number}
      */
-    static compareActorSpecificity(actor1, actor2) {
-        let delta = AmeBaseActor.getActorSpecificity(actor1) - AmeBaseActor.getActorSpecificity(actor2);
+    AmeActorManager.compareActorSpecificity = function (actor1, actor2) {
+        var delta = AmeBaseActor.getActorSpecificity(actor1) - AmeBaseActor.getActorSpecificity(actor2);
         if (delta !== 0) {
             delta = (delta > 0) ? 1 : -1;
         }
         return delta;
-    }
+    };
     ;
-    generateCapabilitySuggestions(capPower) {
-        let _ = AmeActorManager._;
-        let capsByPower = _.memoize((role) => {
-            let sortedCaps = _.reduce(role.capabilities, (result, hasCap, capability) => {
+    AmeActorManager.prototype.generateCapabilitySuggestions = function (capPower) {
+        var _ = AmeActorManager._;
+        var capsByPower = _.memoize(function (role) {
+            var sortedCaps = _.reduce(role.capabilities, function (result, hasCap, capability) {
                 if (hasCap) {
                     result.push({
                         capability: capability,
@@ -514,21 +416,21 @@ class AmeActorManager {
                 }
                 return result;
             }, []);
-            sortedCaps = _.sortBy(sortedCaps, (item) => -item.power);
+            sortedCaps = _.sortBy(sortedCaps, function (item) { return -item.power; });
             return sortedCaps;
         });
-        let rolesByPower = _.values(this.getRoles()).sort(function (a, b) {
-            let aCaps = capsByPower(a), bCaps = capsByPower(b);
+        var rolesByPower = _.values(this.getRoles()).sort(function (a, b) {
+            var aCaps = capsByPower(a), bCaps = capsByPower(b);
             //Prioritise roles with the highest number of the most powerful capabilities.
-            let i = 0, limit = Math.min(aCaps.length, bCaps.length);
+            var i = 0, limit = Math.min(aCaps.length, bCaps.length);
             for (; i < limit; i++) {
-                let delta = bCaps[i].power - aCaps[i].power;
-                if (delta !== 0) {
-                    return delta;
+                var delta_1 = bCaps[i].power - aCaps[i].power;
+                if (delta_1 !== 0) {
+                    return delta_1;
                 }
             }
             //Give a tie to the role that has more capabilities.
-            let delta = bCaps.length - aCaps.length;
+            var delta = bCaps.length - aCaps.length;
             if (delta !== 0) {
                 return delta;
             }
@@ -541,7 +443,7 @@ class AmeActorManager {
             }
             return 0;
         });
-        let preferredCaps = [
+        var preferredCaps = [
             'manage_network_options',
             'install_plugins', 'edit_plugins', 'delete_users',
             'manage_options', 'switch_themes',
@@ -550,31 +452,31 @@ class AmeActorManager {
             'publish_posts', 'edit_posts',
             'read'
         ];
-        let deprecatedCaps = _(_.range(0, 10)).map((level) => 'level_' + level).value();
+        var deprecatedCaps = _(_.range(0, 10)).map(function (level) { return 'level_' + level; }).value();
         deprecatedCaps.push('edit_files');
-        let findDiscriminant = (caps, includeRoles, excludeRoles) => {
-            let getEnabledCaps = (role) => {
-                return _.keys(_.pickBy(role.capabilities, _.identity));
+        var findDiscriminant = function (caps, includeRoles, excludeRoles) {
+            var getEnabledCaps = function (role) {
+                return _.keys(_.pick(role.capabilities, _.identity));
             };
-            //Find caps that all the includeRoles have and excludeRoles don't.
-            let includeCaps = _.intersection(..._.map(includeRoles, getEnabledCaps)), excludeCaps = _.union(..._.map(excludeRoles, getEnabledCaps)), possibleCaps = _.without(includeCaps, ...excludeCaps, ...deprecatedCaps);
-            let bestCaps = _.intersection(preferredCaps, possibleCaps);
+            //Find caps that all of the includeRoles have and excludeRoles don't.
+            var includeCaps = _.intersection.apply(_, _.map(includeRoles, getEnabledCaps)), excludeCaps = _.union.apply(_, _.map(excludeRoles, getEnabledCaps)), possibleCaps = _.without.apply(_, [includeCaps].concat(excludeCaps).concat(deprecatedCaps));
+            var bestCaps = _.intersection(preferredCaps, possibleCaps);
             if (bestCaps.length > 0) {
                 return bestCaps[0];
             }
             else if (possibleCaps.length > 0) {
                 return possibleCaps[0];
             }
-            return '';
+            return null;
         };
-        let suggestedCapabilities = [];
-        for (let i = 0; i < rolesByPower.length; i++) {
-            let role = rolesByPower[i];
-            let cap = findDiscriminant(preferredCaps, _.slice(rolesByPower, 0, i + 1), _.slice(rolesByPower, i + 1, rolesByPower.length));
+        var suggestedCapabilities = [];
+        for (var i = 0; i < rolesByPower.length; i++) {
+            var role = rolesByPower[i];
+            var cap = findDiscriminant(preferredCaps, _.slice(rolesByPower, 0, i + 1), _.slice(rolesByPower, i + 1, rolesByPower.length));
             suggestedCapabilities.push({ role: role, capability: cap });
         }
-        let previousSuggestion = null;
-        for (let i = suggestedCapabilities.length - 1; i >= 0; i--) {
+        var previousSuggestion = null;
+        for (var i = suggestedCapabilities.length - 1; i >= 0; i--) {
             if (suggestedCapabilities[i].capability === null) {
                 suggestedCapabilities[i].capability =
                     previousSuggestion ? previousSuggestion : 'exist';
@@ -584,51 +486,28 @@ class AmeActorManager {
             }
         }
         this.suggestedCapabilities = suggestedCapabilities;
-    }
-    getSuggestedCapabilities() {
+    };
+    AmeActorManager.prototype.getSuggestedCapabilities = function () {
         return this.suggestedCapabilities;
-    }
-    createUserFromProperties(properties) {
+    };
+    AmeActorManager.prototype.createUserFromProperties = function (properties) {
         return AmeUser.createFromProperties(properties);
-    }
-    compareRolesForSorting(a, b) {
-        const defaultRoleOrder = AmeActorManager.defaultRoleOrder;
-        const aId = a.getId();
-        const bId = b.getId();
-        if (defaultRoleOrder.hasOwnProperty(aId) && defaultRoleOrder.hasOwnProperty(bId)) {
-            return defaultRoleOrder[aId] - defaultRoleOrder[bId];
-        }
-        else if (defaultRoleOrder.hasOwnProperty(aId)) {
-            return -1;
-        }
-        else if (defaultRoleOrder.hasOwnProperty(bId)) {
-            return 1;
-        }
-        else {
-            return a.getDisplayName().localeCompare(b.getDisplayName());
-        }
-    }
-}
-AmeActorManager._ = wsAmeLodash;
-//Sort the default roles in a fixed order, the rest alphabetically.
-AmeActorManager.defaultRoleOrder = {
-    'role:administrator': 1,
-    'role:editor': 2,
-    'role:author': 3,
-    'role:contributor': 4,
-    'role:subscriber': 5
-};
-class AmeObservableActorFeatureMap {
-    constructor(initialData) {
+    };
+    AmeActorManager._ = wsAmeLodash;
+    return AmeActorManager;
+}());
+var AmeObservableActorSettings = /** @class */ (function () {
+    function AmeObservableActorSettings(initialData) {
         this.items = {};
         this.numberOfObservables = ko.observable(0);
         if (initialData) {
             this.setAll(initialData);
         }
     }
-    get(actor, defaultValue = null) {
+    AmeObservableActorSettings.prototype.get = function (actor, defaultValue) {
+        if (defaultValue === void 0) { defaultValue = null; }
         if (this.items.hasOwnProperty(actor)) {
-            const value = this.items[actor]();
+            var value = this.items[actor]();
             if (value === null) {
                 return defaultValue;
             }
@@ -636,8 +515,8 @@ class AmeObservableActorFeatureMap {
         }
         this.numberOfObservables(); //Establish a dependency.
         return defaultValue;
-    }
-    set(actor, value) {
+    };
+    AmeObservableActorSettings.prototype.set = function (actor, value) {
         if (!this.items.hasOwnProperty(actor)) {
             this.items[actor] = ko.observable(value);
             this.numberOfObservables(this.numberOfObservables() + 1);
@@ -645,368 +524,41 @@ class AmeObservableActorFeatureMap {
         else {
             this.items[actor](value);
         }
-    }
-    getAll() {
-        let result = {};
-        for (let actorId in this.items) {
+    };
+    AmeObservableActorSettings.prototype.getAll = function () {
+        var result = {};
+        for (var actorId in this.items) {
             if (this.items.hasOwnProperty(actorId)) {
-                const value = this.items[actorId]();
+                var value = this.items[actorId]();
                 if (value !== null) {
                     result[actorId] = value;
                 }
             }
         }
-        this.numberOfObservables();
         return result;
-    }
-    /**
-     * Set all values from a map.
-     *
-     * Any actors not in the new map will be reset to null.
-     */
-    setAll(values) {
-        for (let actorId in values) {
+    };
+    AmeObservableActorSettings.prototype.setAll = function (values) {
+        for (var actorId in values) {
             if (values.hasOwnProperty(actorId)) {
                 this.set(actorId, values[actorId]);
             }
         }
-        //Reset any actors that are not in the new values.
-        for (let actorId in this.items) {
-            if (this.items.hasOwnProperty(actorId) && !values.hasOwnProperty(actorId)) {
-                this.items[actorId](null);
-            }
-        }
-    }
-    reset(actorId) {
-        if (this.items.hasOwnProperty(actorId)) {
-            this.items[actorId](null);
-        }
-    }
+    };
     /**
      * Reset all values to null.
      */
-    resetAll() {
-        for (let actorId in this.items) {
+    AmeObservableActorSettings.prototype.resetAll = function () {
+        for (var actorId in this.items) {
             if (this.items.hasOwnProperty(actorId)) {
                 this.items[actorId](null);
             }
         }
-    }
-    isEnabledFor(selectedActor, allActors = null, roleDefault = false, superAdminDefault = null, noValueDefault = false, outIsIndeterminate = null) {
-        if (selectedActor === null) {
-            if (allActors === null) {
-                throw 'When the selected actor is NULL, you must provide ' +
-                    'a list of all visible actors to determine if the item is enabled for all/any of them';
-            }
-            //All: Enabled only if it's enabled for all actors.
-            //Handle the theoretically impossible case where the actor list is empty.
-            const actorCount = allActors.length;
-            if (actorCount <= 0) {
-                return noValueDefault;
-            }
-            let isEnabledForSome = false, isDisabledForSome = false;
-            for (let index = 0; index < actorCount; index++) {
-                if (this.isEnabledFor(allActors[index], allActors, roleDefault, superAdminDefault, noValueDefault)) {
-                    isEnabledForSome = true;
-                }
-                else {
-                    isDisabledForSome = true;
-                }
-            }
-            if (outIsIndeterminate !== null) {
-                outIsIndeterminate(isEnabledForSome && isDisabledForSome);
-            }
-            return isEnabledForSome && (!isDisabledForSome);
-        }
-        //Is there an explicit setting for this actor?
-        let ownSetting = this.get(selectedActor.getId(), null);
-        if (ownSetting !== null) {
-            return ownSetting;
-        }
-        if (selectedActor instanceof AmeUser) {
-            //The "Super Admin" setting takes precedence over regular roles.
-            if (selectedActor.isSuperAdmin) {
-                let superAdminSetting = this.get(AmeSuperAdmin.permanentActorId, superAdminDefault);
-                if (superAdminSetting !== null) {
-                    return superAdminSetting;
-                }
-            }
-            //Use role settings.
-            //Enabled for at least one role = enabled.
-            //Disabled for at least one role and no settings for other roles = disabled.
-            let isEnabled = null;
-            for (let i = 0; i < selectedActor.roles.length; i++) {
-                let roleSetting = this.get('role:' + selectedActor.roles[i], roleDefault);
-                if (roleSetting !== null) {
-                    if (isEnabled === null) {
-                        isEnabled = roleSetting;
-                    }
-                    else {
-                        isEnabled = isEnabled || roleSetting;
-                    }
-                }
-            }
-            if (isEnabled !== null) {
-                return isEnabled;
-            }
-            //If we get this far, it means that none of the user's roles have
-            //a setting for this item. Fall through to the final default.
-        }
-        return noValueDefault;
-    }
-    setEnabledFor(selectedActor, enabled, allActors = null, defaultValue = null) {
-        if (selectedActor === null) {
-            if (allActors === null) {
-                throw 'When the selected actor is NULL, you must provide ' +
-                    'a list of all visible actors so that the item can be enabled or disabled for all of them';
-            }
-            //Enable/disable the item for all actors.
-            if (enabled === defaultValue) {
-                //Since the new value is the same as the default,
-                //this is equivalent to removing all settings.
-                this.resetAll();
-            }
-            else {
-                for (let i = 0; i < allActors.length; i++) {
-                    this.set(allActors[i].getId(), enabled);
-                }
-            }
-        }
-        else {
-            this.set(selectedActor.getId(), enabled);
-        }
-    }
-}
-var AmeRoleCombinationMode;
-(function (AmeRoleCombinationMode) {
-    /**
-     * Enabled if enabled for every role the user has.
-     */
-    AmeRoleCombinationMode[AmeRoleCombinationMode["Every"] = 0] = "Every";
-    /**
-     * Enabled if enabled for at least one role.
-     */
-    AmeRoleCombinationMode[AmeRoleCombinationMode["Some"] = 1] = "Some";
-    /**
-     * As "Some", except when at least role one has a custom setting that is `false`
-     * (i.e. disabled) and none of the other roles have custom settings.
-     *
-     * This way explicit "disable"/"deny" settings take precedence over settings
-     * or permissions that are enabled by default.
-     */
-    AmeRoleCombinationMode[AmeRoleCombinationMode["CustomOrSome"] = 2] = "CustomOrSome";
-})(AmeRoleCombinationMode || (AmeRoleCombinationMode = {}));
-const AmeActorFeatureStrategyDefaults = {
-    superAdminDefault: null,
-    roleDefault: null,
-    roleCombinationMode: AmeRoleCombinationMode.CustomOrSome,
-    noValueDefault: false,
-    autoResetAll: true,
-};
-function ameUnserializeFeatureStrategySettings(input) {
-    const unserialized = {};
-    if (typeof input.superAdminDefault !== 'undefined') {
-        unserialized.superAdminDefault = input.superAdminDefault;
-    }
-    if (typeof input.noValueDefault !== 'undefined') {
-        unserialized.noValueDefault = input.noValueDefault;
-    }
-    if (typeof input.roleDefault !== 'undefined') {
-        if ((input.roleDefault === null) || (typeof input.roleDefault === 'boolean')) {
-            unserialized.roleDefault = input.roleDefault;
-        }
-        else {
-            const copy = Object.assign({}, input.roleDefault);
-            unserialized.roleDefault = (roleName) => copy[roleName] || null;
-        }
-    }
-    if (typeof input.roleCombinationMode === 'string') {
-        switch (input.roleCombinationMode) {
-            case 'Every':
-                unserialized.roleCombinationMode = AmeRoleCombinationMode.Every;
-                break;
-            case 'Some':
-                unserialized.roleCombinationMode = AmeRoleCombinationMode.Some;
-                break;
-            case 'CustomOrSome':
-                unserialized.roleCombinationMode = AmeRoleCombinationMode.CustomOrSome;
-                break;
-        }
-    }
-    return unserialized;
-}
-class AmeActorFeatureStrategy {
-    constructor(settings) {
-        this.settings = Object.assign({}, AmeActorFeatureStrategyDefaults, settings);
-    }
-    isFeatureEnabled(actorFeatureMap, outIsIndeterminate = null) {
-        return this.isFeatureEnabledForActor(actorFeatureMap, this.settings.getSelectedActor(), outIsIndeterminate);
-    }
-    isFeatureEnabledForActor(actorFeatureMap, actor, outIsIndeterminate = null) {
-        if (actor === null) {
-            return this.checkAllActors(actorFeatureMap, outIsIndeterminate);
-        }
-        if (outIsIndeterminate !== null) {
-            //The result can only be indeterminate if there are multiple actors.
-            outIsIndeterminate(false);
-        }
-        //Is there an explicit setting for this actor?
-        const ownSetting = actorFeatureMap.get(actor.getId(), null);
-        if (ownSetting !== null) {
-            return ownSetting;
-        }
-        if (actor.isUser()) {
-            //The "Super Admin" setting takes precedence over regular roles.
-            if (actor.isSuperAdmin) {
-                const superAdminSetting = actorFeatureMap.get(AmeSuperAdmin.permanentActorId, this.settings.superAdminDefault);
-                if (superAdminSetting !== null) {
-                    return superAdminSetting;
-                }
-            }
-            const isEnabledForRoles = this.checkRoles(actorFeatureMap, actor.getRoleIds());
-            if (isEnabledForRoles !== null) {
-                return isEnabledForRoles;
-            }
-            //If we get this far, it means that none of the user's roles have
-            //a setting for this item. Fall through to the final default.
-        }
-        return this.settings.noValueDefault;
-    }
-    checkAllActors(actorFeatureMap, outIsIndeterminate = null) {
-        if (this.settings.getAllActors === null) {
-            throw ('When the selected actor is NULL, you must provide ' +
-                'a callback that retrieves all actors so that it is possible to determine if ' +
-                'the item is enabled for all/any of them');
-        }
-        const allActors = this.settings.getAllActors();
-        //Handle the theoretically impossible case where the actor list is empty.
-        const actorCount = allActors.length;
-        if (actorCount <= 0) {
-            return this.settings.noValueDefault;
-        }
-        let isEnabledForSome = false, isDisabledForSome = false;
-        for (let i = 0; i < actorCount; i++) {
-            const actor = allActors[i];
-            if (this.isFeatureEnabledForActor(actorFeatureMap, actor)) {
-                isEnabledForSome = true;
-            }
-            else {
-                isDisabledForSome = true;
-            }
-        }
-        if (outIsIndeterminate !== null) {
-            outIsIndeterminate(isEnabledForSome && isDisabledForSome);
-        }
-        return isEnabledForSome && !isDisabledForSome;
-    }
-    checkRoles(actorFeatureMap, roles) {
-        const length = roles.length;
-        if (length === 0) {
-            return null;
-        }
-        //Check role settings.
-        let foundAnySettings = false;
-        let areAllTrue = true;
-        let areSomeTrue = false;
-        let foundAnyCustomSettings = false;
-        let areAllCustomTrue = true;
-        let areSomeCustomTrue = false;
-        for (let i = 0; i < length; i++) {
-            let roleSetting = actorFeatureMap.get('role:' + roles[i], null);
-            if (roleSetting !== null) {
-                foundAnyCustomSettings = true;
-                areSomeCustomTrue = areSomeCustomTrue || roleSetting;
-                areAllCustomTrue = areAllCustomTrue && roleSetting;
-            }
-            else {
-                roleSetting = (typeof this.settings.roleDefault === 'function')
-                    ? this.settings.roleDefault(roles[i])
-                    : this.settings.roleDefault;
-            }
-            if (roleSetting !== null) {
-                foundAnySettings = true;
-                areAllTrue = areAllTrue && roleSetting;
-                areSomeTrue = areSomeTrue || roleSetting;
-            }
-        }
-        if (!foundAnySettings) {
-            return null;
-        }
-        switch (this.settings.roleCombinationMode) {
-            case AmeRoleCombinationMode.Every:
-                return areAllTrue;
-            case AmeRoleCombinationMode.Some:
-                return areSomeTrue;
-            case AmeRoleCombinationMode.CustomOrSome:
-                return foundAnyCustomSettings ? areSomeCustomTrue : areSomeTrue;
-        }
-    }
-    setFeatureEnabled(actorFeatureMap, enabled) {
-        this.setFeatureEnabledForActor(actorFeatureMap, this.settings.getSelectedActor(), enabled);
-    }
-    setFeatureEnabledForActor(actorFeatureMap, actor, enabled) {
-        if (actor === null) {
-            this.setAllActorStates(actorFeatureMap, enabled);
-            return;
-        }
-        //In "Some" combination mode, when the role default is `false`, explicitly disabling something
-        //for a role doesn't matter because custom role settings don't get priority. So we don't need
-        //to store a `false` value in that case.
-        if (!enabled
-            && (this.settings.roleCombinationMode === AmeRoleCombinationMode.Some)
-            //Is this a role actor?
-            && actor.getId().startsWith('role:')
-            //Is the effective default for all roles `false`?
-            && ((this.settings.roleDefault === false)
-                || ((this.settings.roleDefault === null) && !this.settings.noValueDefault))) {
-            actorFeatureMap.reset(actor.getId());
-            return;
-        }
-        actorFeatureMap.set(actor.getId(), enabled);
-    }
-    setAllActorStates(actorFeatureMap, enabled) {
-        if (this.settings.getAllActors === null) {
-            throw ('When the selected actor is NULL, you must provide a callback that retrieves ' +
-                'a list of all actors so that the item can be enabled or disabled for all of them');
-        }
-        //Enable/disable the feature for all actors.
-        if (this.settings.autoResetAll && (enabled === this.settings.noValueDefault)) {
-            //Since the new value is the same as the configured default,
-            //this is equivalent to removing all settings.
-            actorFeatureMap.resetAll();
-        }
-        else {
-            const allActors = this.settings.getAllActors();
-            for (let i = 0; i < allActors.length; i++) {
-                actorFeatureMap.set(allActors[i].getId(), enabled);
-            }
-        }
-    }
-}
-class AmeActorFeatureState {
-    constructor(actorFeatureMap, strategy) {
-        this.actorFeatureMap = actorFeatureMap;
-        this.strategy = strategy;
-        const _isIndeterminate = ko.observable(false);
-        this.isIndeterminate = ko.pureComputed(() => _isIndeterminate());
-        this.isEnabled = ko.computed({
-            read: () => {
-                return this.strategy.isFeatureEnabled(this.actorFeatureMap, _isIndeterminate);
-            },
-            write: (value) => {
-                const enabled = !!value;
-                this.strategy.setFeatureEnabled(this.actorFeatureMap, enabled);
-            }
-        });
-    }
-    toJs() {
-        return this.actorFeatureMap.getAll();
-    }
-}
+    };
+    return AmeObservableActorSettings;
+}());
 if (typeof wsAmeActorData !== 'undefined') {
     AmeActors = new AmeActorManager(wsAmeActorData.roles, wsAmeActorData.users, wsAmeActorData.isMultisite, wsAmeActorData.suspectedMetaCaps);
     if (typeof wsAmeActorData['capPower'] !== 'undefined') {
         AmeActors.generateCapabilitySuggestions(wsAmeActorData['capPower']);
     }
 }
-//# sourceMappingURL=actor-manager.js.map

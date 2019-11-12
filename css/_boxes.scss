@@ -1,33 +1,25 @@
 $amePostboxBorderColor: #ccd0d4; //Was #e5e5e5 before WP 5.3.
-$amePostboxShadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 
 @mixin ame-emulated-postbox($toggleWidth: 36px, $horizontalPadding: 12px) {
 	$borderColor: $amePostboxBorderColor;
 	$headerBackground: #fff;
 
 	position: relative;
-	box-shadow: $amePostboxShadow;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 	background: $headerBackground;
 
 	margin-bottom: 20px;
 
-	border: 1px solid $borderColor;
-
 	.ws-ame-postbox-header {
-		$headerFontSize: 14px;
-
 		position: relative;
-		font-size: $headerFontSize;
+		font-size: 14px;
 		margin: 0;
 		line-height: 1.4;
 
-		border-bottom: 1px solid $borderColor;
-
-		border-top-right-radius: inherit;
-		border-top-left-radius: inherit;
+		border: 1px solid $borderColor;
 
 		h3 {
-			padding: 10px $toggleWidth 10px $horizontalPadding;
+			padding: 10px $horizontalPadding;
 			margin: 0;
 			font-size: 1em;
 			line-height: 1;
@@ -35,18 +27,11 @@ $amePostboxShadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 			text-overflow: ellipsis;
 			overflow: hidden;
 		}
-
-		.ws_tooltip_trigger {
-			.dashicons {
-				height: $headerFontSize;
-				line-height: $headerFontSize;
-			}
-		}
 	}
 
 	.ws-ame-postbox-toggle {
 		color: #72777c;
-		background: transparent;
+		background: $headerBackground;
 
 		display: block;
 		font: normal 20px/1 dashicons;
@@ -86,25 +71,17 @@ $amePostboxShadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 	}
 
 	.ws-ame-postbox-content {
+		border: 1px solid $borderColor;
 		border-top: none;
 
 		padding: $horizontalPadding;
-
-		border-bottom-right-radius: inherit;
-		border-bottom-left-radius: inherit;
 	}
 
-	&.ws-ame-closed-postbox  {
-		.ws-ame-postbox-content {
-			display: none;
-		}
+	&.ws-ame-closed-postbox .ws-ame-postbox-content {
+		display: none;
+	}
 
-		.ws-ame-postbox-toggle:before {
-			content: '\f140'; //downward triangle
-		}
-
-		.ws-ame-postbox-header {
-			border-bottom: none;
-		}
+	&.ws-ame-closed-postbox .ws-ame-postbox-toggle:before {
+		content: '\f140'; //downward triangle
 	}
 }

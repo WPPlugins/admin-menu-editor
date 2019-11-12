@@ -1,10 +1,10 @@
-// Type definitions for jQueryUI 1.12
+// Type definitions for jQueryUI 1.9
 // Project: http://jqueryui.com/
-// Definitions by: Boris Yankov <https://github.com/borisyankov>, John Reilly <https://github.com/johnnyreilly>, Dieter Oberkofler <https://github.com/doberkofler>
+// Definitions by: Boris Yankov <https://github.com/borisyankov/>, John Reilly <https://github.com/johnnyreilly>
 // Definitions: https://github.com/DefinitelyTyped/DefinitelyTyped
-// TypeScript Version: 2.3
 
-/// <reference path="jquery.d.ts" />
+
+/// <reference path="jquery.d.ts"/>
 
 declare namespace JQueryUI {
     // Accordion //////////////////////////////////////////////////
@@ -12,11 +12,11 @@ declare namespace JQueryUI {
     interface AccordionOptions extends AccordionEvents {
         active?: any; // boolean or number
         animate?: any; // boolean, number, string or object
-        collapsible?: boolean | undefined;
-        disabled?: boolean | undefined;
-        event?: string | undefined;
-        header?: string | undefined;
-        heightStyle?: string | undefined;
+        collapsible?: boolean;
+        disabled?: boolean;
+        event?: string;
+        header?: string;
+        heightStyle?: string;
         icons?: any;
     }
 
@@ -28,13 +28,13 @@ declare namespace JQueryUI {
     }
 
     interface AccordionEvent {
-        (event: JQueryEventObject, ui: AccordionUIParams): void;
+        (event: Event, ui: AccordionUIParams): void;
     }
 
     interface AccordionEvents {
-        activate?: AccordionEvent | undefined;
-        beforeActivate?: AccordionEvent | undefined;
-        create?: AccordionEvent | undefined;
+        activate?: AccordionEvent;
+        beforeActivate?: AccordionEvent;
+        create?: AccordionEvent;
     }
 
     interface Accordion extends Widget, AccordionOptions {
@@ -45,18 +45,12 @@ declare namespace JQueryUI {
 
     interface AutocompleteOptions extends AutocompleteEvents {
         appendTo?: any; //Selector;
-        autoFocus?: boolean | undefined;
-        delay?: number | undefined;
-        disabled?: boolean | undefined;
-        minLength?: number | undefined;
+        autoFocus?: boolean;
+        delay?: number;
+        disabled?: boolean;
+        minLength?: number;
         position?: any; // object
         source?: any; // [], string or ()
-        classes?: AutocompleteClasses | undefined;
-    }
-
-    interface AutocompleteClasses {
-        "ui-autocomplete"?: string | undefined;
-        "ui-autocomplete-input"?: string | undefined;
     }
 
     interface AutocompleteUIParams {
@@ -64,22 +58,21 @@ declare namespace JQueryUI {
          * The item selected from the menu, if any. Otherwise the property is null
          */
         item?: any;
-        content?: any;
     }
 
     interface AutocompleteEvent {
-        (event: JQueryEventObject, ui: AutocompleteUIParams): void;
+        (event: Event, ui: AutocompleteUIParams): void;
     }
 
     interface AutocompleteEvents {
-        change?: AutocompleteEvent | undefined;
-        close?: AutocompleteEvent | undefined;
-        create?: AutocompleteEvent | undefined;
-        focus?: AutocompleteEvent | undefined;
-        open?: AutocompleteEvent | undefined;
-        response?: AutocompleteEvent | undefined;
-        search?: AutocompleteEvent | undefined;
-        select?: AutocompleteEvent | undefined;
+        change?: AutocompleteEvent;
+        close?: AutocompleteEvent;
+        create?: AutocompleteEvent;
+        focus?: AutocompleteEvent;
+        open?: AutocompleteEvent;
+        response?: AutocompleteEvent;
+        search?: AutocompleteEvent;
+        select?: AutocompleteEvent;
     }
 
     interface Autocomplete extends Widget, AutocompleteOptions {
@@ -91,11 +84,11 @@ declare namespace JQueryUI {
     // Button //////////////////////////////////////////////////
 
     interface ButtonOptions {
-        disabled?: boolean | undefined;
+        disabled?: boolean;
         icons?: any;
-        label?: string | undefined;
-        text?: string|boolean | undefined;
-        click?: ((event?: Event) => void) | undefined;
+        label?: string;
+        text?: string|boolean;
+        click?: (event?: Event) => void;
     }
 
     interface Button extends Widget, ButtonOptions {
@@ -112,19 +105,19 @@ declare namespace JQueryUI {
         /**
          * The dateFormat to be used for the altField option. This allows one date format to be shown to the user for selection purposes, while a different format is actually sent behind the scenes. For a full list of the possible formats see the formatDate function
          */
-        altFormat?: string | undefined;
+        altFormat?: string;
         /**
          * The text to display after each date field, e.g., to show the required format.
          */
-        appendText?: string | undefined;
+        appendText?: string;
         /**
          * Set to true to automatically resize the input field to accommodate dates in the current dateFormat.
          */
-        autoSize?: boolean | undefined;
+        autoSize?: boolean;
         /**
          * A function that takes an input field and current datepicker instance and returns an options object to update the datepicker with. It is called just before the datepicker is displayed.
          */
-        beforeShow?: ((input: Element, inst: any) => JQueryUI.DatepickerOptions) | undefined;
+        beforeShow?: (input: Element, inst: any) => JQueryUI.DatepickerOptions;
         /**
          * A function that takes a date as a parameter and must return an array with:
          * [0]: true/false indicating whether or not this date is selectable
@@ -132,59 +125,59 @@ declare namespace JQueryUI {
          * [2]: an optional popup tooltip for this date
          * The function is called for each day in the datepicker before it is displayed.
          */
-        beforeShowDay?: ((date: Date) => any[]) | undefined;
+        beforeShowDay?: (date: Date) => any[];
         /**
          * A URL of an image to use to display the datepicker when the showOn option is set to "button" or "both". If set, the buttonText option becomes the alt value and is not directly displayed.
          */
-        buttonImage?: string | undefined;
+        buttonImage?: string;
         /**
          * Whether the button image should be rendered by itself instead of inside a button element. This option is only relevant if the buttonImage option has also been set.
          */
-        buttonImageOnly?: boolean | undefined;
+        buttonImageOnly?: boolean;
         /**
          * The text to display on the trigger button. Use in conjunction with the showOn option set to "button" or "both".
          */
-        buttonText?: string | undefined;
+        buttonText?: string;
         /**
          * A function to calculate the week of the year for a given date. The default implementation uses the ISO 8601 definition: weeks start on a Monday; the first week of the year contains the first Thursday of the year.
          */
-        calculateWeek?: ((date: Date) => string) | undefined;
+        calculateWeek?: (date: Date) => string;
         /**
          * Whether the month should be rendered as a dropdown instead of text.
          */
-        changeMonth?: boolean | undefined;
+        changeMonth?: boolean;
         /**
          * Whether the year should be rendered as a dropdown instead of text. Use the yearRange option to control which years are made available for selection.
          */
-        changeYear?: boolean | undefined;
+        changeYear?: boolean;
         /**
          * The text to display for the close link. Use the showButtonPanel option to display this button.
          */
-        closeText?: string | undefined;
+        closeText?: string;
         /**
          * When true, entry in the input field is constrained to those characters allowed by the current dateFormat option.
          */
-        constrainInput?: boolean | undefined;
+        constrainInput?: boolean;
         /**
          * The text to display for the current day link. Use the showButtonPanel option to display this button.
          */
-        currentText?: string | undefined;
+        currentText?: string;
         /**
          * The format for parsed and displayed dates. For a full list of the possible formats see the formatDate function.
          */
-        dateFormat?: string | undefined;
+        dateFormat?: string;
         /**
          * The list of long day names, starting from Sunday, for use as requested via the dateFormat option.
          */
-        dayNames?: string[] | undefined;
+        dayNames?: string[];
         /**
          * The list of minimised day names, starting from Sunday, for use as column headers within the datepicker.
          */
-        dayNamesMin?: string[] | undefined;
+        dayNamesMin?: string[];
         /**
          * The list of abbreviated day names, starting from Sunday, for use as requested via the dateFormat option.
          */
-        dayNamesShort?: string[] | undefined;
+        dayNamesShort?: string[];
         /**
          * Set the date to highlight on first opening if the field is blank. Specify either an actual date via a Date object or as a string in the current dateFormat, or a number of days from today (e.g. +7) or a string of values and periods ('y' for years, 'm' for months, 'w' for weeks, 'd' for days, e.g. '+1m +7d'), or null for today.
          * Multiple types supported:
@@ -196,23 +189,23 @@ declare namespace JQueryUI {
         /**
          * Control the speed at which the datepicker appears, it may be a time in milliseconds or a string representing one of the three predefined speeds ("slow", "normal", "fast").
          */
-        duration?: string | undefined;
+        duration?: string;
         /**
          * Set the first day of the week: Sunday is 0, Monday is 1, etc.
          */
-        firstDay?: number | undefined;
+        firstDay?: number;
         /**
          * When true, the current day link moves to the currently selected date instead of today.
          */
-        gotoCurrent?: boolean | undefined;
+        gotoCurrent?: boolean;
         /**
          * Normally the previous and next links are disabled when not applicable (see the minDate and maxDate options). You can hide them altogether by setting this attribute to true.
          */
-        hideIfNoPrevNext?: boolean | undefined;
+        hideIfNoPrevNext?: boolean;
         /**
          * Whether the current language is drawn from right to left.
          */
-        isRTL?: boolean | undefined;
+        isRTL?: boolean;
         /**
          * The maximum selectable date. When set to null, there is no maximum.
          * Multiple types supported:
@@ -232,19 +225,19 @@ declare namespace JQueryUI {
         /**
          * The list of full month names, for use as requested via the dateFormat option.
          */
-        monthNames?: string[] | undefined;
+        monthNames?: string[];
         /**
          * The list of abbreviated month names, as used in the month header on each datepicker and as requested via the dateFormat option.
          */
-        monthNamesShort?: string[] | undefined;
+        monthNamesShort?: string[];
         /**
          * Whether the prevText and nextText options should be parsed as dates by the formatDate function, allowing them to display the target month names for example.
          */
-        navigationAsDateFormat?: boolean | undefined;
+        navigationAsDateFormat?: boolean;
         /**
          * The text to display for the next month link. With the standard ThemeRoller styling, this value is replaced by an icon.
          */
-        nextText?: string | undefined;
+        nextText?: string;
         /**
          * The number of months to show at once.
          * Multiple types supported:
@@ -255,23 +248,23 @@ declare namespace JQueryUI {
         /**
          * Called when the datepicker moves to a new month and/or year. The function receives the selected year, month (1-12), and the datepicker instance as parameters. this refers to the associated input field.
          */
-        onChangeMonthYear?: ((year: number, month: number, inst: any) => void) | undefined;
+        onChangeMonthYear?: (year: number, month: number, inst: any) => void;
         /**
          * Called when the datepicker is closed, whether or not a date is selected. The function receives the selected date as text ("" if none) and the datepicker instance as parameters. this refers to the associated input field.
          */
-        onClose?: ((dateText: string, inst: any) => void) | undefined;
+        onClose?: (dateText: string, inst: any) => void;
         /**
          * Called when the datepicker is selected. The function receives the selected date as text and the datepicker instance as parameters. this refers to the associated input field.
          */
-        onSelect?: ((dateText: string, inst: any) => void) | undefined;
+        onSelect?: (dateText: string, inst: any) => void;
         /**
          * The text to display for the previous month link. With the standard ThemeRoller styling, this value is replaced by an icon.
          */
-        prevText?: string | undefined;
+        prevText?: string;
         /**
          * Whether days in other months shown before or after the current month are selectable. This only applies if the showOtherMonths option is set to true.
          */
-        selectOtherMonths?: boolean | undefined;
+        selectOtherMonths?: boolean;
         /**
          * The cutoff year for determining the century for a date (used in conjunction with dateFormat 'y'). Any dates entered with a year value less than or equal to the cutoff year are considered to be in the current century, while those greater than it are deemed to be in the previous century.
          * Multiple types supported:
@@ -282,23 +275,23 @@ declare namespace JQueryUI {
         /**
          * The name of the animation used to show and hide the datepicker. Use "show" (the default), "slideDown", "fadeIn", any of the jQuery UI effects. Set to an empty string to disable animation.
          */
-        showAnim?: string | undefined;
+        showAnim?: string;
         /**
          * Whether to display a button pane underneath the calendar. The button pane contains two buttons, a Today button that links to the current day, and a Done button that closes the datepicker. The buttons' text can be customized using the currentText and closeText options respectively.
          */
-        showButtonPanel?: boolean | undefined;
+        showButtonPanel?: boolean;
         /**
          * When displaying multiple months via the numberOfMonths option, the showCurrentAtPos option defines which position to display the current month in.
          */
-        showCurrentAtPos?: number | undefined;
+        showCurrentAtPos?: number;
         /**
          * Whether to show the month after the year in the header.
          */
-        showMonthAfterYear?: boolean | undefined;
+        showMonthAfterYear?: boolean;
         /**
          * When the datepicker should appear. The datepicker can appear when the field receives focus ("focus"), when a button is clicked ("button"), or when either event occurs ("both").
          */
-        showOn?: string | undefined;
+        showOn?: string;
         /**
          * If using one of the jQuery UI effects for the showAnim option, you can provide additional settings for that animation via this option.
          */
@@ -306,42 +299,34 @@ declare namespace JQueryUI {
         /**
          * Whether to display dates in other months (non-selectable) at the start or end of the current month. To make these days selectable use the selectOtherMonths option.
          */
-        showOtherMonths?: boolean | undefined;
+        showOtherMonths?: boolean;
         /**
          * When true, a column is added to show the week of the year. The calculateWeek option determines how the week of the year is calculated. You may also want to change the firstDay option.
          */
-        showWeek?: boolean | undefined;
+        showWeek?: boolean;
         /**
          * Set how many months to move when clicking the previous/next links.
          */
-        stepMonths?: number | undefined;
+        stepMonths?: number;
         /**
          * The text to display for the week of the year column heading. Use the showWeek option to display this column.
          */
-        weekHeader?: string | undefined;
+        weekHeader?: string;
         /**
          * The range of years displayed in the year drop-down: either relative to today's year ("-nn:+nn"), relative to the currently selected year ("c-nn:c+nn"), absolute ("nnnn:nnnn"), or combinations of these formats ("nnnn:-nn"). Note that this option only affects what appears in the drop-down, to restrict which dates may be selected use the minDate and/or maxDate options.
          */
-        yearRange?: string | undefined;
+        yearRange?: string;
         /**
          * Additional text to display after the year in the month headers.
          */
-        yearSuffix?: string | undefined;
-     /**
-         * Set to true to automatically hide the datepicker.
-         */
-          autohide?: boolean | undefined;
-        /**
-          * Set to date to automatically enddate the datepicker.
-          */
-         endDate?: Date | undefined;
+        yearSuffix?: string;
     }
 
     interface DatepickerFormatDateOptions {
-        dayNamesShort?: string[] | undefined;
-        dayNames?: string[] | undefined;
-        monthNamesShort?: string[] | undefined;
-        monthNames?: string[] | undefined;
+        dayNamesShort?: string[];
+        dayNames?: string[];
+        monthNamesShort?: string[];
+        monthNames?: string[];
     }
 
     interface Datepicker extends Widget, DatepickerOptions {
@@ -357,82 +342,67 @@ declare namespace JQueryUI {
     // Dialog //////////////////////////////////////////////////
 
     interface DialogOptions extends DialogEvents {
-        autoOpen?: boolean | undefined;
-        buttons?: { [buttonText: string]: (event?: Event) => void } | DialogButtonOptions[] | undefined;
-        closeOnEscape?: boolean | undefined;
-        classes?: DialogClasses | undefined;
-        closeText?: string | undefined;
-        appendTo?: string | undefined;
-        dialogClass?: string | undefined;
-        disabled?: boolean | undefined;
-        draggable?: boolean | undefined;
-        height?: number | string | undefined;
-        hide?: boolean | number | string | DialogShowHideOptions | undefined;
-        maxHeight?: number | undefined;
-        maxWidth?: number | undefined;
-        minHeight?: number | undefined;
-        minWidth?: number | undefined;
-        modal?: boolean | undefined;
+        autoOpen?: boolean;
+        buttons?: { [buttonText: string]: (event?: Event) => void } | DialogButtonOptions[];
+        closeOnEscape?: boolean;
+        closeText?: string;
+        appendTo?: string;
+        dialogClass?: string;
+        disabled?: boolean;
+        draggable?: boolean;
+        height?: number | string;
+        hide?: boolean | number | string | DialogShowHideOptions;
+        maxHeight?: number;
+        maxWidth?: number;
+        minHeight?: number;
+        minWidth?: number;
+        modal?: boolean;
         position?: any; // object, string or []
-        resizable?: boolean | undefined;
-        show?: boolean | number | string | DialogShowHideOptions | undefined;
-        stack?: boolean | undefined;
-        title?: string | undefined;
+        resizable?: boolean;
+        show?: boolean | number | string | DialogShowHideOptions;
+        stack?: boolean;
+        title?: string;
         width?: any; // number or string
-        zIndex?: number | undefined;
+        zIndex?: number;
 
-        open?: DialogEvent | undefined;
-        close?: DialogEvent | undefined;
-    }
-
-    interface DialogClasses {
-        "ui-dialog"?: string | undefined;
-        "ui-dialog-content"?: string | undefined;
-        "ui-dialog-dragging"?: string | undefined;
-        "ui-dialog-resizing"?: string | undefined;
-        "ui-dialog-buttons"?: string | undefined;
-        "ui-dialog-titlebar"?: string | undefined;
-        "ui-dialog-title"?: string | undefined;
-        "ui-dialog-titlebar-close"?: string | undefined;
-        "ui-dialog-buttonpane"?: string | undefined;
-        "ui-dialog-buttonset"?: string | undefined;
-        "ui-widget-overlay"?: string | undefined;
+		open?: DialogEvent;
+        close?: DialogEvent;
     }
 
     interface DialogButtonOptions {
         icons?: any;
-        showText?: string | boolean | undefined;
-        text?: string | undefined;
-        click?: ((eventObject: JQueryEventObject) => any) | undefined;
+        showText?: string | boolean;
+        text?: string;
+        click?: (eventObject: JQueryEventObject) => any;
         [attr: string]: any; // attributes for the <button> element
     }
 
     interface DialogShowHideOptions {
         effect: string;
-        delay?: number | undefined;
-        duration?: number | undefined;
-        easing?: string | undefined;
+        delay?: number;
+        duration?: number;
+        easing?: string;
     }
 
     interface DialogUIParams {
     }
 
     interface DialogEvent {
-        (event: JQueryEventObject, ui: DialogUIParams): void;
+        (event: Event, ui: DialogUIParams): void;
     }
 
     interface DialogEvents {
-        beforeClose?: DialogEvent | undefined;
-        close?: DialogEvent | undefined;
-        create?: DialogEvent | undefined;
-        drag?: DialogEvent | undefined;
-        dragStart?: DialogEvent | undefined;
-        dragStop?: DialogEvent | undefined;
-        focus?: DialogEvent | undefined;
-        open?: DialogEvent | undefined;
-        resize?: DialogEvent | undefined;
-        resizeStart?: DialogEvent | undefined;
-        resizeStop?: DialogEvent | undefined;
+        beforeClose?: DialogEvent;
+        close?: DialogEvent;
+        create?: DialogEvent;
+        drag?: DialogEvent;
+        dragStart?: DialogEvent;
+        dragStop?: DialogEvent;
+        focus?: DialogEvent;
+        open?: DialogEvent;
+        resize?: DialogEvent;
+        resizeStart?: DialogEvent;
+        resizeStop?: DialogEvent;
     }
 
     interface Dialog extends Widget, DialogOptions {
@@ -444,58 +414,49 @@ declare namespace JQueryUI {
     interface DraggableEventUIParams {
         helper: JQuery;
         position: { top: number; left: number; };
-        originalPosition: { top: number; left: number; };
         offset: { top: number; left: number; };
     }
 
     interface DraggableEvent {
-        (event: JQueryEventObject, ui: DraggableEventUIParams): void;
+        (event: Event, ui: DraggableEventUIParams): void;
     }
 
     interface DraggableOptions extends DraggableEvents {
-        disabled?: boolean | undefined;
-        addClasses?: boolean | undefined;
+        disabled?: boolean;
+        addClasses?: boolean;
         appendTo?: any;
-        axis?: string | undefined;
-        cancel?: string | undefined;
-        classes?: DraggableClasses | undefined;
-        connectToSortable?: Element | Element[] | JQuery | string | undefined;
+        axis?: string;
+        cancel?: string;
+        connectToSortable?: string;
         containment?: any;
-        cursor?: string | undefined;
+        cursor?: string;
         cursorAt?: any;
-        delay?: number | undefined;
-        distance?: number | undefined;
-        grid?: number[] | undefined;
+        delay?: number;
+        distance?: number;
+        grid?: number[];
         handle?: any;
         helper?: any;
         iframeFix?: any;
-        opacity?: number | undefined;
-        refreshPositions?: boolean | undefined;
+        opacity?: number;
+        refreshPositions?: boolean;
         revert?: any;
-        revertDuration?: number | undefined;
-        scope?: string | undefined;
-        scroll?: boolean | undefined;
-        scrollSensitivity?: number | undefined;
-        scrollSpeed?: number | undefined;
+        revertDuration?: number;
+        scope?: string;
+        scroll?: boolean;
+        scrollSensitivity?: number;
+        scrollSpeed?: number;
         snap?: any;
-        snapMode?: string | undefined;
-        snapTolerance?: number | undefined;
-        stack?: string | undefined;
-        zIndex?: number | undefined;
-    }
-
-    interface DraggableClasses {
-        "ui-draggable"?: string | undefined;
-        "ui-draggable-disabled"?: string | undefined;
-        "ui-draggable-dragging"?: string | undefined;
-        "ui-draggable-handle"?: string | undefined;
+        snapMode?: string;
+        snapTolerance?: number;
+        stack?: string;
+        zIndex?: number;
     }
 
     interface DraggableEvents {
-        create?: DraggableEvent | undefined;
-        start?: DraggableEvent | undefined;
-        drag?: DraggableEvent | undefined;
-        stop?: DraggableEvent | undefined;
+        create?: DraggableEvent;
+        start?: DraggableEvent;
+        drag?: DraggableEvent;
+        stop?: DraggableEvent;
     }
 
     interface Draggable extends Widget, DraggableOptions, DraggableEvent {
@@ -512,27 +473,26 @@ declare namespace JQueryUI {
     }
 
     interface DroppableEvent {
-        (event: JQueryEventObject, ui: DroppableEventUIParam): void;
+        (event: Event, ui: DroppableEventUIParam): void;
     }
 
     interface DroppableOptions extends DroppableEvents {
+        disabled?: boolean;
         accept?: any;
-        activeClass?: string | undefined;
-        addClasses?: boolean | undefined;
-        disabled?: boolean | undefined;
-        greedy?: boolean | undefined;
-        hoverClass?: string | undefined;
-        scope?: string | undefined;
-        tolerance?: string | undefined;
+        activeClass?: string;
+        greedy?: boolean;
+        hoverClass?: string;
+        scope?: string;
+        tolerance?: string;
     }
 
     interface DroppableEvents {
-        create?: DroppableEvent | undefined;
-        activate?: DroppableEvent | undefined;
-        deactivate?: DroppableEvent | undefined;
-        over?: DroppableEvent | undefined;
-        out?: DroppableEvent | undefined;
-        drop?: DroppableEvent | undefined;
+        create?: DroppableEvent;
+        activate?: DroppableEvent;
+        deactivate?: DroppableEvent;
+        over?: DroppableEvent;
+        out?: DroppableEvent;
+        drop?: DroppableEvent;
     }
 
     interface Droppable extends Widget, DroppableOptions {
@@ -541,26 +501,26 @@ declare namespace JQueryUI {
     // Menu //////////////////////////////////////////////////
 
     interface MenuOptions extends MenuEvents {
-        disabled?: boolean | undefined;
+        disabled?: boolean;
         icons?: any;
-        menus?: string | undefined;
+        menus?: string;
         position?: any; // TODO
-        role?: string | undefined;
+        role?: string;
     }
 
     interface MenuUIParams {
-        item?: JQuery | undefined;
+        item?: JQuery;
     }
 
     interface MenuEvent {
-        (event: JQueryEventObject, ui: MenuUIParams): void;
+        (event: Event, ui: MenuUIParams): void;
     }
 
     interface MenuEvents {
-        blur?: MenuEvent | undefined;
-        create?: MenuEvent | undefined;
-        focus?: MenuEvent | undefined;
-        select?: MenuEvent | undefined;
+        blur?: MenuEvent;
+        create?: MenuEvent;
+        focus?: MenuEvent;
+        select?: MenuEvent;
     }
 
     interface Menu extends Widget, MenuOptions {
@@ -570,22 +530,22 @@ declare namespace JQueryUI {
     // Progressbar //////////////////////////////////////////////////
 
     interface ProgressbarOptions extends ProgressbarEvents {
-        disabled?: boolean | undefined;
-        value?: number | boolean | undefined;
-        max?: number | undefined;
+        disabled?: boolean;
+        value?: number | boolean;
+        max?: number;
     }
 
     interface ProgressbarUIParams {
     }
 
     interface ProgressbarEvent {
-        (event: JQueryEventObject, ui: ProgressbarUIParams): void;
+        (event: Event, ui: ProgressbarUIParams): void;
     }
 
     interface ProgressbarEvents {
-        change?: ProgressbarEvent | undefined;
-        complete?: ProgressbarEvent | undefined;
-        create?: ProgressbarEvent | undefined;
+        change?: ProgressbarEvent;
+        complete?: ProgressbarEvent;
+        create?: ProgressbarEvent;
     }
 
     interface Progressbar extends Widget, ProgressbarOptions {
@@ -596,24 +556,24 @@ declare namespace JQueryUI {
 
     interface ResizableOptions extends ResizableEvents {
         alsoResize?: any; // Selector, JQuery or Element
-        animate?: boolean | undefined;
+        animate?: boolean;
         animateDuration?: any; // number or string
-        animateEasing?: string | undefined;
+        animateEasing?: string;
         aspectRatio?: any; // boolean or number
-        autoHide?: boolean | undefined;
-        cancel?: string | undefined;
+        autoHide?: boolean;
+        cancel?: string;
         containment?: any; // Selector, Element or string
-        delay?: number | undefined;
-        disabled?: boolean | undefined;
-        distance?: number | undefined;
-        ghost?: boolean | undefined;
+        delay?: number;
+        disabled?: boolean;
+        distance?: number;
+        ghost?: boolean;
         grid?: any;
         handles?: any; // string or object
-        helper?: string | undefined;
-        maxHeight?: number | undefined;
-        maxWidth?: number | undefined;
-        minHeight?: number | undefined;
-        minWidth?: number | undefined;
+        helper?: string;
+        maxHeight?: number;
+        maxWidth?: number;
+        minHeight?: number;
+        minWidth?: number;
     }
 
     interface ResizableUIParams {
@@ -627,14 +587,14 @@ declare namespace JQueryUI {
     }
 
     interface ResizableEvent {
-        (event: JQueryEventObject, ui: ResizableUIParams): void;
+        (event: Event, ui: ResizableUIParams): void;
     }
 
     interface ResizableEvents {
-        resize?: ResizableEvent | undefined;
-        start?: ResizableEvent | undefined;
-        stop?: ResizableEvent | undefined;
-        create?: ResizableEvent | undefined;
+        resize?: ResizableEvent;
+        start?: ResizableEvent;
+        stop?: ResizableEvent;
+        create?: ResizableEvents;
     }
 
     interface Resizable extends Widget, ResizableOptions {
@@ -644,111 +604,58 @@ declare namespace JQueryUI {
     // Selectable //////////////////////////////////////////////////
 
     interface SelectableOptions extends SelectableEvents {
-        autoRefresh?: boolean | undefined;
-        cancel?: string | undefined;
-        delay?: number | undefined;
-        disabled?: boolean | undefined;
-        distance?: number | undefined;
-        filter?: string | undefined;
-        tolerance?: string | undefined;
+        autoRefresh?: boolean;
+        cancel?: string;
+        delay?: number;
+        disabled?: boolean;
+        distance?: number;
+        filter?: string;
+        tolerance?: string;
     }
 
     interface SelectableEvents {
-        selected? (event: JQueryEventObject, ui: { selected?: Element | undefined; }): void;
-        selecting? (event: JQueryEventObject, ui: { selecting?: Element | undefined; }): void;
-        start? (event: JQueryEventObject, ui: any): void;
-        stop? (event: JQueryEventObject, ui: any): void;
-        unselected? (event: JQueryEventObject, ui: { unselected: Element; }): void;
-        unselecting? (event: JQueryEventObject, ui: { unselecting: Element; }): void;
+        selected? (event: Event, ui: { selected?: Element; }): void;
+        selecting? (event: Event, ui: { selecting?: Element; }): void;
+        start? (event: Event, ui: any): void;
+        stop? (event: Event, ui: any): void;
+        unselected? (event: Event, ui: { unselected: Element; }): void;
+        unselecting? (event: Event, ui: { unselecting: Element; }): void;
     }
 
     interface Selectable extends Widget, SelectableOptions {
-    }
-
-    // SelectMenu //////////////////////////////////////////////////
-
-    interface SelectMenuOptions extends SelectMenuEvents {
-        appendTo?: string | undefined;
-        classes?: SelectMenuClasses | undefined;
-        disabled?: boolean | undefined;
-        icons?: any;
-        position?: JQueryPositionOptions | undefined;
-        width?: number | undefined;
-    }
-
-    interface SelectMenuClasses {
-        "ui-selectmenu-button"?: string | undefined;
-        "ui-selectmenu-button-closed"?: string | undefined;
-        "ui-selectmenu-button-open"?: string | undefined;
-        "ui-selectmenu-text"?: string | undefined;
-        "ui-selectmenu-icon"?: string | undefined;
-        "ui-selectmenu-menu"?: string | undefined;
-        "ui-selectmenu-open"?: string | undefined;
-        "ui-selectmenu-optgroup"?: string | undefined;
-    }
-
-    interface SelectMenuUIParams {
-        item?: JQuery | undefined;
-    }
-
-    interface SelectMenuEvent {
-        (event: JQueryEventObject, ui: SelectMenuUIParams): void;
-    }
-
-    interface SelectMenuEvents {
-        change?: SelectMenuEvent | undefined;
-        close?: SelectMenuEvent | undefined;
-        create?: SelectMenuEvent | undefined;
-        focus?: SelectMenuEvent | undefined;
-        open?: SelectMenuEvent | undefined;
-        select?: SelectMenuEvent | undefined;
-    }
-
-    interface SelectMenu extends Widget, SelectMenuOptions {
     }
 
     // Slider //////////////////////////////////////////////////
 
     interface SliderOptions extends SliderEvents {
         animate?: any; // boolean, string or number
-        disabled?: boolean | undefined;
-        max?: number | undefined;
-        min?: number | undefined;
-        orientation?: string | undefined;
+        disabled?: boolean;
+        max?: number;
+        min?: number;
+        orientation?: string;
         range?: any; // boolean or string
-        step?: number | undefined;
-        value?: number | undefined;
-        values?: number[] | undefined;
-        highlight?: boolean | undefined;
-        classes? : SliderClasses | undefined;
-    }
-
-    interface SliderClasses {
-        "ui-slider"?: string | undefined;
-        "ui-slider-horizontal"?: string | undefined;
-        "ui-slider-vertical"?: string | undefined;
-        "ui-slider-handle"?: string | undefined;
-        "ui-slider-range"?: string | undefined;
-        "ui-slider-range-min"?: string | undefined;
-        "ui-slider-range-max"?: string | undefined;
+        step?: number;
+        value?: number;
+        values?: number[];
+        highlight?: boolean;
     }
 
     interface SliderUIParams {
-        handle?: JQuery | undefined;
-        value?: number | undefined;
-        values?: number[] | undefined;
+        handle?: JQuery;
+        value?: number;
+        values?: number[];
     }
 
     interface SliderEvent {
-        (event: JQueryEventObject, ui: SliderUIParams): void;
+        (event: Event, ui: SliderUIParams): void;
     }
 
     interface SliderEvents {
-        change?: SliderEvent | undefined;
-        create?: SliderEvent | undefined;
-        slide?: SliderEvent | undefined;
-        start?: SliderEvent | undefined;
-        stop?: SliderEvent | undefined;
+        change?: SliderEvent;
+        create?: SliderEvent;
+        slide?: SliderEvent;
+        start?: SliderEvent;
+        stop?: SliderEvent;
     }
 
     interface Slider extends Widget, SliderOptions {
@@ -759,31 +666,30 @@ declare namespace JQueryUI {
 
     interface SortableOptions extends SortableEvents {
         appendTo?: any; // jQuery, Element, Selector or string
-        attribute?: string | undefined;
-        axis?: string | undefined;
+        axis?: string;
         cancel?: any; // Selector
         connectWith?: any; // Selector
         containment?: any; // Element, Selector or string
-        cursor?: string | undefined;
+        cursor?: string;
         cursorAt?: any;
-        delay?: number | undefined;
-        disabled?: boolean | undefined;
-        distance?: number | undefined;
-        dropOnEmpty?: boolean | undefined;
-        forceHelperSize?: boolean | undefined;
-        forcePlaceholderSize?: boolean | undefined;
-        grid?: number[] | undefined;
-        helper?: string | ((event: JQueryEventObject, element: Sortable) => Element) | undefined;
+        delay?: number;
+        disabled?: boolean;
+        distance?: number;
+        dropOnEmpty?: boolean;
+        forceHelperSize?: boolean;
+        forcePlaceholderSize?: boolean;
+        grid?: number[];
+        helper?: string | ((event: Event, element: Sortable) => Element);
         handle?: any; // Selector or Element
         items?: any; // Selector
-        opacity?: number | undefined;
-        placeholder?: string | undefined;
+        opacity?: number;
+        placeholder?: string;
         revert?: any; // boolean or number
-        scroll?: boolean | undefined;
-        scrollSensitivity?: number | undefined;
-        scrollSpeed?: number | undefined;
-        tolerance?: string | undefined;
-        zIndex?: number | undefined;
+        scroll?: boolean;
+        scrollSensitivity?: number;
+        scrollSpeed?: number;
+        tolerance?: string;
+        zIndex?: number;
     }
 
     interface SortableUIParams {
@@ -801,18 +707,18 @@ declare namespace JQueryUI {
     }
 
     interface SortableEvents {
-        activate?: SortableEvent | undefined;
-        beforeStop?: SortableEvent | undefined;
-        change?: SortableEvent | undefined;
-        deactivate?: SortableEvent | undefined;
-        out?: SortableEvent | undefined;
-        over?: SortableEvent | undefined;
-        receive?: SortableEvent | undefined;
-        remove?: SortableEvent | undefined;
-        sort?: SortableEvent | undefined;
-        start?: SortableEvent | undefined;
-        stop?: SortableEvent | undefined;
-        update?: SortableEvent | undefined;
+        activate?: SortableEvent;
+        beforeStop?: SortableEvent;
+        change?: SortableEvent;
+        deactivate?: SortableEvent;
+        out?: SortableEvent;
+        over?: SortableEvent;
+        receive?: SortableEvent;
+        remove?: SortableEvent;
+        sort?: SortableEvent;
+        start?: SortableEvent;
+        stop?: SortableEvent;
+        update?: SortableEvent;
     }
 
     interface Sortable extends Widget, SortableOptions, SortableEvents {
@@ -822,14 +728,14 @@ declare namespace JQueryUI {
     // Spinner //////////////////////////////////////////////////
 
     interface SpinnerOptions extends SpinnerEvents {
-        culture?: string | undefined;
-        disabled?: boolean | undefined;
+        culture?: string;
+        disabled?: boolean;
         icons?: any;
         incremental?: any; // boolean or ()
         max?: any; // number or string
         min?: any; // number or string
-        numberFormat?: string | undefined;
-        page?: number | undefined;
+        numberFormat?: string;
+        page?: number;
         step?: any; // number or string
     }
 
@@ -838,15 +744,15 @@ declare namespace JQueryUI {
     }
 
     interface SpinnerEvent<T> {
-        (event: JQueryEventObject, ui: T): void;
+        (event: Event, ui: T): void;
     }
 
     interface SpinnerEvents {
-        change?: SpinnerEvent<{}> | undefined;
-        create?: SpinnerEvent<{}> | undefined;
-        spin?: SpinnerEvent<SpinnerUIParam> | undefined;
-        start?: SpinnerEvent<{}> | undefined;
-        stop?: SpinnerEvent<{}> | undefined;
+        change?: SpinnerEvent<{}>;
+        create?: SpinnerEvent<{}>;
+        spin?: SpinnerEvent<SpinnerUIParam>;
+        start?: SpinnerEvent<{}>;
+        stop?: SpinnerEvent<{}>;
     }
 
     interface Spinner extends Widget, SpinnerOptions {
@@ -857,24 +763,12 @@ declare namespace JQueryUI {
 
     interface TabsOptions extends TabsEvents {
         active?: any; // boolean or number
-        classes?: TabClasses | undefined;
-        collapsible?: boolean | undefined;
+        collapsible?: boolean;
         disabled?: any; // boolean or []
-        event?: string | undefined;
-        heightStyle?: string | undefined;
+        event?: string;
+        heightStyle?: string;
         hide?: any; // boolean, number, string or object
         show?: any; // boolean, number, string or object
-    }
-
-    interface TabClasses {
-        "ui-tabs"?: string | undefined;
-        "ui-tabs-collapsible"?: string | undefined;
-        "ui-tabs-nav"?: string | undefined;
-        "ui-tabs-tab"?: string | undefined;
-        "ui-tabs-active"?: string | undefined;
-        "ui-tabs-loading"?: string | undefined;
-        "ui-tabs-anchor"?: string | undefined;
-        "ui-tabs-panel"?: string | undefined;
     }
 
     interface TabsActivationUIParams {
@@ -897,15 +791,15 @@ declare namespace JQueryUI {
     }
 
     interface TabsEvent<UI> {
-        (event: JQueryEventObject, ui: UI): void;
+        (event: Event, ui: UI): void;
     }
 
     interface TabsEvents {
-        activate?: TabsEvent<TabsActivationUIParams> | undefined;
-        beforeActivate?: TabsEvent<TabsActivationUIParams> | undefined;
-        beforeLoad?: TabsEvent<TabsBeforeLoadUIParams> | undefined;
-        load?: TabsEvent<TabsCreateOrLoadUIParams> | undefined;
-        create?: TabsEvent<TabsCreateOrLoadUIParams> | undefined;
+        activate?: TabsEvent<TabsActivationUIParams>;
+        beforeActivate?: TabsEvent<TabsActivationUIParams>;
+        beforeLoad?: TabsEvent<TabsBeforeLoadUIParams>;
+        load?: TabsEvent<TabsCreateOrLoadUIParams>;
+        create?: TabsEvent<TabsCreateOrLoadUIParams>;
     }
 
     interface Tabs extends Widget, TabsOptions {
@@ -916,26 +810,25 @@ declare namespace JQueryUI {
 
     interface TooltipOptions extends TooltipEvents {
         content?: any; // () or string
-        disabled?: boolean | undefined;
+        disabled?: boolean;
         hide?: any; // boolean, number, string or object
-        items?: string|JQuery | undefined;
+        items?: string;
         position?: any; // TODO
         show?: any; // boolean, number, string or object
-        tooltipClass?: string | undefined; // deprecated in jQuery UI 1.12
-        track?: boolean | undefined;
-        classes?: {[key: string]: string} | undefined;
+        tooltipClass?: string;
+        track?: boolean;
     }
 
     interface TooltipUIParams {
     }
 
     interface TooltipEvent {
-        (event: JQueryEventObject, ui: TooltipUIParams): void;
+        (event: Event, ui: TooltipUIParams): void;
     }
 
     interface TooltipEvents {
-        close?: TooltipEvent | undefined;
-        open?: TooltipEvent | undefined;
+        close?: TooltipEvent;
+        open?: TooltipEvent;
     }
 
     interface Tooltip extends Widget, TooltipOptions {
@@ -946,86 +839,86 @@ declare namespace JQueryUI {
 
     interface EffectOptions {
         effect: string;
-        easing?: string | undefined;
-        duration?: number | undefined;
+        easing?: string;
+        duration?: number;
         complete: Function;
     }
 
     interface BlindEffect {
-        direction?: string | undefined;
+        direction?: string;
     }
 
     interface BounceEffect {
-        distance?: number | undefined;
-        times?: number | undefined;
+        distance?: number;
+        times?: number;
     }
 
     interface ClipEffect {
-        direction?: number | undefined;
+        direction?: number;
     }
 
     interface DropEffect {
-        direction?: number | undefined;
+        direction?: number;
     }
 
     interface ExplodeEffect {
-        pieces?: number | undefined;
+        pieces?: number;
     }
 
     interface FadeEffect { }
 
     interface FoldEffect {
         size?: any;
-        horizFirst?: boolean | undefined;
+        horizFirst?: boolean;
     }
 
     interface HighlightEffect {
-        color?: string | undefined;
+        color?: string;
     }
 
     interface PuffEffect {
-        percent?: number | undefined;
+        percent?: number;
     }
 
     interface PulsateEffect {
-        times?: number | undefined;
+        times?: number;
     }
 
     interface ScaleEffect {
-        direction?: string | undefined;
-        origin?: string[] | undefined;
-        percent?: number | undefined;
-        scale?: string | undefined;
+        direction?: string;
+        origin?: string[];
+        percent?: number;
+        scale?: string;
     }
 
     interface ShakeEffect {
-        direction?: string | undefined;
-        distance?: number | undefined;
-        times?: number | undefined;
+        direction?: string;
+        distance?: number;
+        times?: number;
     }
 
     interface SizeEffect {
         to?: any;
-        origin?: string[] | undefined;
-        scale?: string | undefined;
+        origin?: string[];
+        scale?: string;
     }
 
     interface SlideEffect {
-        direction?: string | undefined;
-        distance?: number | undefined;
+        direction?: string;
+        distance?: number;
     }
 
     interface TransferEffect {
-        className?: string | undefined;
-        to?: string | undefined;
+        className?: string;
+        to?: string;
     }
 
     interface JQueryPositionOptions {
-        my?: string | undefined;
-        at?: string | undefined;
+        my?: string;
+        at?: string;
         of?: any;
-        collision?: string | undefined;
-        using?: Function | undefined;
+        collision?: string;
+        using?: Function;
         within?: any;
     }
 
@@ -1033,9 +926,9 @@ declare namespace JQueryUI {
     // UI //////////////////////////////////////////////////
 
     interface MouseOptions {
-        cancel?: string | undefined;
-        delay?: number | undefined;
-        distance?: number | undefined;
+        cancel?: string;
+        delay?: number;
+        distance?: number;
     }
 
     interface KeyCode {
@@ -1078,7 +971,6 @@ declare namespace JQueryUI {
         keyCode: KeyCode;
         menu: Menu;
         progressbar: Progressbar;
-        selectmenu: SelectMenu;
         slider: Slider;
         spinner: Spinner;
         tabs: Tabs;
@@ -1090,20 +982,9 @@ declare namespace JQueryUI {
     // Widget //////////////////////////////////////////////////
 
     interface WidgetOptions {
-        disabled?: boolean | undefined;
+        disabled?: boolean;
         hide?: any;
         show?: any;
-    }
-
-    interface WidgetCommonProperties {
-        element: JQuery;
-        defaultElement : string;
-        document: Document;
-        namespace: string;
-        uuid: string;
-        widgetEventPrefix: string;
-        widgetFullName: string;
-        window: Window;
     }
 
     interface Widget {
@@ -1114,8 +995,8 @@ declare namespace JQueryUI {
         (optionLiteral: string, options: WidgetOptions): any;
         (optionLiteral: string, optionName: string, optionValue: any): JQuery;
 
-        <T>(name: string, prototype: T & ThisType<T & WidgetCommonProperties>): JQuery;
-        <T>(name: string, base: Function, prototype: T & ThisType<T & WidgetCommonProperties> ): JQuery;
+        (name: string, prototype: any): JQuery;
+        (name: string, base: Function, prototype: any): JQuery;
     }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1429,23 +1310,6 @@ interface JQuery {
      * @param optionName 'buttonText'
      */
     datepicker(methodName: 'option', optionName: 'buttonText'): string;
-
-      /**
-      * Get the autohide option, after initialization
-      *
-      * @param methodName 'option'
-      * @param optionName 'autohide'
-      */
-      datepicker(methodName: 'option', optionName: 'autohide'): boolean;
-
-
-      /**
-      * Get the endDate after initialization
-      *
-      * @param methodName 'option'
-      * @param optionName 'endDate'
-      */
-      datepicker(methodName: 'option', optionName: 'endDate'): Date;
     /**
      * Set the buttonText option, after initialization
      *
@@ -1811,22 +1675,6 @@ interface JQuery {
     selectable(optionLiteral: string, options: JQueryUI.SelectableOptions): any;
     selectable(optionLiteral: string, optionName: string, optionValue: any): JQuery;
 
-    selectmenu(): JQuery;
-    selectmenu(methodName: 'close'): JQuery;
-    selectmenu(methodName: 'destroy'): JQuery;
-    selectmenu(methodName: 'disable'): JQuery;
-    selectmenu(methodName: 'enable'): JQuery;
-    selectmenu(methodName: 'instance'): any;
-    selectmenu(methodName: 'menuWidget'): JQuery;
-    selectmenu(methodName: 'open'): JQuery;
-    selectmenu(methodName: 'refresh'): JQuery;
-    selectmenu(methodName: 'widget'): JQuery;
-    selectmenu(methodName: string): JQuery;
-    selectmenu(options: JQueryUI.SelectMenuOptions): JQuery;
-    selectmenu(optionLiteral: string, optionName: string): any;
-    selectmenu(optionLiteral: string, options: JQueryUI.SelectMenuOptions): any;
-    selectmenu(optionLiteral: string, optionName: string, optionValue: any): JQuery;
-
     slider(): JQuery;
     slider(methodName: 'destroy'): void;
     slider(methodName: 'disable'): void;
@@ -1852,11 +1700,11 @@ interface JQuery {
     sortable(methodName: 'disable'): void;
     sortable(methodName: 'enable'): void;
     sortable(methodName: 'widget'): JQuery;
-    sortable(methodName: 'toArray', options?: { attribute?: string | undefined; }): string[];
+    sortable(methodName: 'toArray'): string[];
     sortable(methodName: string): JQuery;
     sortable(options: JQueryUI.SortableOptions): JQuery;
     sortable(optionLiteral: string, optionName: string): any;
-    sortable(methodName: 'serialize', options?: { key?: string | undefined; attribute?: string | undefined; expression?: RegExp | undefined }): string;
+    sortable(methodName: 'serialize', options?: { key?: string; attribute?: string; expression?: RegExp }): string;
     sortable(optionLiteral: string, options: JQueryUI.SortableOptions): any;
     sortable(optionLiteral: string, optionName: string, optionValue: any): JQuery;
 
@@ -1880,13 +1728,10 @@ interface JQuery {
     tabs(): JQuery;
     tabs(methodName: 'destroy'): void;
     tabs(methodName: 'disable'): void;
-    tabs(methodName: 'disable', index: number): void;
     tabs(methodName: 'enable'): void;
-    tabs(methodName: 'enable', index: number): void;
     tabs(methodName: 'load', index: number): void;
     tabs(methodName: 'refresh'): void;
     tabs(methodName: 'widget'): JQuery;
-    tabs(methodName: 'select', index: number): JQuery;
     tabs(methodName: string): JQuery;
     tabs(options: JQueryUI.TabsOptions): JQuery;
     tabs(optionLiteral: string, optionName: string): any;
@@ -1907,39 +1752,39 @@ interface JQuery {
     tooltip(optionLiteral: string, optionName: string, optionValue: any): JQuery;
 
 
-    addClass(classNames: string, speed?: number, callback?: Function): this;
-    addClass(classNames: string, speed?: string, callback?: Function): this;
-    addClass(classNames: string, speed?: number, easing?: string, callback?: Function): this;
-    addClass(classNames: string, speed?: string, easing?: string, callback?: Function): this;
+    addClass(classNames: string, speed?: number, callback?: Function): JQuery;
+    addClass(classNames: string, speed?: string, callback?: Function): JQuery;
+    addClass(classNames: string, speed?: number, easing?: string, callback?: Function): JQuery;
+    addClass(classNames: string, speed?: string, easing?: string, callback?: Function): JQuery;
 
-    removeClass(classNames: string, speed?: number, callback?: Function): this;
-    removeClass(classNames: string, speed?: string, callback?: Function): this;
-    removeClass(classNames: string, speed?: number, easing?: string, callback?: Function): this;
-    removeClass(classNames: string, speed?: string, easing?: string, callback?: Function): this;
+    removeClass(classNames: string, speed?: number, callback?: Function): JQuery;
+    removeClass(classNames: string, speed?: string, callback?: Function): JQuery;
+    removeClass(classNames: string, speed?: number, easing?: string, callback?: Function): JQuery;
+    removeClass(classNames: string, speed?: string, easing?: string, callback?: Function): JQuery;
 
-    switchClass(removeClassName: string, addClassName: string, duration?: number, easing?: string, complete?: Function): this;
-    switchClass(removeClassName: string, addClassName: string, duration?: string, easing?: string, complete?: Function): this;
+    switchClass(removeClassName: string, addClassName: string, duration?: number, easing?: string, complete?: Function): JQuery;
+    switchClass(removeClassName: string, addClassName: string, duration?: string, easing?: string, complete?: Function): JQuery;
 
-    toggleClass(className: string, duration?: number, easing?: string, complete?: Function): this;
-    toggleClass(className: string, duration?: string, easing?: string, complete?: Function): this;
-    toggleClass(className: string, aswitch?: boolean, duration?: number, easing?: string, complete?: Function): this;
-    toggleClass(className: string, aswitch?: boolean, duration?: string, easing?: string, complete?: Function): this;
+    toggleClass(className: string, duration?: number, easing?: string, complete?: Function): JQuery;
+    toggleClass(className: string, duration?: string, easing?: string, complete?: Function): JQuery;
+    toggleClass(className: string, aswitch?: boolean, duration?: number, easing?: string, complete?: Function): JQuery;
+    toggleClass(className: string, aswitch?: boolean, duration?: string, easing?: string, complete?: Function): JQuery;
 
-    effect(options: any): this;
-    effect(effect: string, options?: any, duration?: number, complete?: Function): this;
-    effect(effect: string, options?: any, duration?: string, complete?: Function): this;
+    effect(options: any): JQuery;
+    effect(effect: string, options?: any, duration?: number, complete?: Function): JQuery;
+    effect(effect: string, options?: any, duration?: string, complete?: Function): JQuery;
 
-    hide(options: any): this;
-    hide(effect: string, options?: any, duration?: number, complete?: Function): this;
-    hide(effect: string, options?: any, duration?: string, complete?: Function): this;
+    hide(options: any): JQuery;
+    hide(effect: string, options?: any, duration?: number, complete?: Function): JQuery;
+    hide(effect: string, options?: any, duration?: string, complete?: Function): JQuery;
 
-    show(options: any): this;
-    show(effect: string, options?: any, duration?: number, complete?: Function): this;
-    show(effect: string, options?: any, duration?: string, complete?: Function): this;
+    show(options: any): JQuery;
+    show(effect: string, options?: any, duration?: number, complete?: Function): JQuery;
+    show(effect: string, options?: any, duration?: string, complete?: Function): JQuery;
 
-    toggle(options: any): this;
-    toggle(effect: string, options?: any, duration?: number, complete?: Function): this;
-    toggle(effect: string, options?: any, duration?: string, complete?: Function): this;
+    toggle(options: any): JQuery;
+    toggle(effect: string, options?: any, duration?: number, complete?: Function): JQuery;
+    toggle(effect: string, options?: any, duration?: string, complete?: Function): JQuery;
 
     position(options: JQueryUI.JQueryPositionOptions): JQuery;
 
@@ -1949,7 +1794,7 @@ interface JQuery {
     uniqueId(): JQuery;
     removeUniqueId(): JQuery;
     scrollParent(): JQuery;
-    zIndex(): number;
+    zIndex(): JQuery;
     zIndex(zIndex: number): JQuery;
 
     widget: JQueryUI.Widget;

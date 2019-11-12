@@ -113,6 +113,10 @@ if (!class_exists('Ajaw_v1_Action', false)):
 
 		private $isScriptRegistered = false;
 
+		public $get = array();
+		public $post = array();
+		public $request = array();
+
 		public static $defaultValidators = array(
 			'int'     => array(__CLASS__, 'validateInt'),
 			'float'   => array(__CLASS__, 'validateFloat'),
@@ -188,7 +192,7 @@ if (!class_exists('Ajaw_v1_Action', false)):
 		}
 
 		protected function handleAction() {
-			$method = $this->getRequestMethod();
+			$method = strtoupper(filter_input(INPUT_SERVER, 'REQUEST_METHOD'));
 			if (isset($this->method) && ($method !== $this->method)) {
 				return new WP_Error(
 					'http_method_not_allowed',
@@ -259,19 +263,9 @@ if (!class_exists('Ajaw_v1_Action', false)):
 			return true;
 		}
 
-		protected function getRequestMethod() {
-			return strtoupper(filter_input(
-				INPUT_SERVER,
-				'REQUEST_METHOD',
-				FILTER_VALIDATE_REGEXP,
-				array('options' => array('regexp' => '/^[a-z]{3,20}$/i'))
-			));
-		}
-
 		protected function parseParameters() {
-			$method = $this->getRequestMethod();
+			$method = strtoupper(filter_input(INPUT_SERVER, 'REQUEST_METHOD'));
 
-			// phpcs:disable WordPress.Security.NonceVerification -- checkAuthorization() is where nonce verification happens.
 			//Retrieve request parameters.
 			if ($method === 'GET') {
 				$rawParams = $_GET;
@@ -280,7 +274,6 @@ if (!class_exists('Ajaw_v1_Action', false)):
 			} else {
 				$rawParams = $_REQUEST;
 			}
-			// phpcs:enable
 
 			//Remove magic quotes. WordPress applies them in wp-settings.php.
 			//There's no hook for wp_magic_quotes, so we use one that's closest in execution order.
@@ -291,7 +284,7 @@ if (!class_exists('Ajaw_v1_Action', false)):
 			//Validate all parameters.
 			$inputParams = $rawParams;
 			foreach($this->params as $name => $settings) {
-				//Verify that all the required parameters are present.
+				//Verify that all of the required parameters are present.
 				//Empty strings are treated as missing parameters.
 				if (isset($inputParams[$name]) && ($inputParams[$name] !== '')) {
 					$value = $this->validateParameter($settings, $inputParams[$name], $name);
@@ -386,7 +379,7 @@ if (!class_exists('Ajaw_v1_Action', false)):
 
 		protected function outputJSON($response) {
 			@header('Content-Type: application/json; charset=' . get_option('blog_charset'));
-			echo wp_json_encode($response);
+			echo json_encode($response);
 		}
 
 		public function registerScript() {
@@ -439,12 +432,26 @@ if (!class_exists('Ajaw_v1_Action', false)):
 			return sprintf(
 				'AjawV1.actionRegistry.add("%s", %s);' . "\n",
 				esc_js($this->action),
-				wp_json_encode($properties)
+				json_encode($properties)
 			);
 		}
 
 		public function getScriptHandle() {
 			return 'ajaw-v1-ajax-action-wrapper';
+		}
+
+		/**
+		 * Capture $_GET, $_POST and $_REQUEST without magic quotes.
+		 */
+		function captureRequestVars() {
+			$this->post = $_POST;
+			$this->get = $_GET;
+			$this->request = $_REQUEST;
+
+			if ( function_exists('get_magic_quotes_gpc') && get_magic_quotes_gpc() ) {
+				$this->post = stripslashes_deep($this->post);
+				$this->get = stripslashes_deep($this->get);
+			}
 		}
 	}
 
