@@ -3,7 +3,6 @@
 namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
 use YahnisElsts\AdminMenuEditor\Customizable\Rendering\Renderer;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
 
 /**
  * This control just outputs a predefined HTML string.
@@ -22,22 +21,22 @@ class StaticHtml extends ClassicControl {
 
 	protected $koComponentContainerType = 'span';
 
-	public function __construct($html = '', $params = [], $children = []) {
-		parent::__construct([], $params, $children);
+	public function __construct($html = '', $params = []) {
+		parent::__construct([], $params);
 		$this->html = $html;
 		if ( isset($params['componentContainer']) ) {
 			$this->koComponentContainerType = $params['componentContainer'];
 		}
 	}
 
-	public function renderContent(Renderer $renderer, EvaluationContext $context) {
+	public function renderContent(Renderer $renderer) {
 		//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML is the point.
 		echo $this->html;
 	}
 
-	protected function getKoComponentParams(EvaluationContext $context): array {
+	protected function getKoComponentParams() {
 		return array_merge(
-			parent::getKoComponentParams($context),
+			parent::getKoComponentParams(),
 			[
 				'html'      => $this->html,
 				'container' => $this->koComponentContainerType,

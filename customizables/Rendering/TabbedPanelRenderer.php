@@ -2,12 +2,8 @@
 
 namespace YahnisElsts\AdminMenuEditor\Customizable\Rendering;
 
-use YahnisElsts\AdminMenuEditor\Customizable\Controls\Control;
-use YahnisElsts\AdminMenuEditor\Customizable\Controls\ControlGroup;
-use YahnisElsts\AdminMenuEditor\Customizable\Controls\InterfaceStructure;
 use YahnisElsts\AdminMenuEditor\Customizable\HtmlHelper;
 use YahnisElsts\AdminMenuEditor\Customizable\Controls\Section;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
 
 class TabbedPanelRenderer extends ClassicRenderer {
 	protected static $panelCounter = 0;
@@ -18,7 +14,7 @@ class TabbedPanelRenderer extends ClassicRenderer {
 		$this->additionalStructureClasses = $additionalStructureClasses;
 	}
 
-	public function renderStructure(InterfaceStructure $structure, EvaluationContext $context) {
+	public function renderStructure($structure) {
 		$panelId = 'ame-tabbed-panel-' . (++self::$panelCounter);
 		$structureClasses = array_merge(['ame-tabbed-panel'], $this->additionalStructureClasses);
 		echo HtmlHelper::tag('div', ['class' => $structureClasses, 'id' => $panelId]);
@@ -30,7 +26,7 @@ class TabbedPanelRenderer extends ClassicRenderer {
 			echo HtmlHelper::tag(
 				'a',
 				[
-					'href'  => '#' . $this->getSectionElementId($section, $context),
+					'href'  => '#' . $this->getSectionElementId($section),
 					'class' => 'ame-tp-tab-link',
 				],
 				esc_html($section->getTitle())
@@ -40,17 +36,17 @@ class TabbedPanelRenderer extends ClassicRenderer {
 		echo '</ul>';
 
 		echo HtmlHelper::tag('div', ['class' => 'ame-tp-content']);
-		parent::renderStructure($structure, $context);
+		parent::renderStructure($structure);
 		echo '</div>';
 
 		echo '</div>';
 	}
 
-	public function renderSection(Section $section, EvaluationContext $context) {
+	public function renderSection($section) {
 		echo HtmlHelper::tag(
 			'div',
 			[
-				'id'    => $this->getSectionElementId($section, $context),
+				'id'    => $this->getSectionElementId($section),
 				'class' => array_merge(['ame-tp-section'], $section->getClasses()),
 			]
 		);
@@ -61,12 +57,12 @@ class TabbedPanelRenderer extends ClassicRenderer {
 
 
 		echo '<div class="ame-tp-section-children">';
-		$this->renderSectionChildren($section, $context);
+		$this->renderSectionChildren($section);
 		echo '</div>';
 		echo '</div>';
 	}
 
-	protected function renderControlGroup(ControlGroup $group, EvaluationContext $context) {
+	protected function renderControlGroup($group) {
 		$isFieldset = $group->wantsFieldset();
 		if ( $isFieldset === null ) {
 			$isFieldset = false;
@@ -86,13 +82,10 @@ class TabbedPanelRenderer extends ClassicRenderer {
 
 		echo HtmlHelper::tag('div', ['class' => 'ame-tp-control-group-children']);
 		if ( $isFieldset ) {
-			echo HtmlHelper::tag('fieldset', ['disabled' => !$group->isEnabled($context)]);
+			echo HtmlHelper::tag('fieldset', ['disabled' => !$group->isEnabled()]);
 		}
 
-		$childContext = $context->withAttributes([
-			self::IS_STACKED_ATTRIBUTE => $group->isStacked(),
-		]);
-		$this->renderGroupChildren($group, $childContext);
+		$this->renderGroupChildren($group);
 
 		if ( $isFieldset ) {
 			echo '</fieldset>';
@@ -102,22 +95,8 @@ class TabbedPanelRenderer extends ClassicRenderer {
 		echo '</div>';
 	}
 
-	public function renderControl(Control $control, EvaluationContext $context) {
-		$addLineBreaks = ($context->getAttribute(self::IS_STACKED_ATTRIBUTE) && !$control->declinesExternalLineBreaks());
-		if ( $addLineBreaks ) {
-			echo '<p>';
-		}
-
-		parent::renderControl($control, $context);
-
-		if ( $addLineBreaks ) {
-			echo '</p>';
-		}
-	}
-
-
-	protected function getSectionElementId(Section $section, ?EvaluationContext $context = null) {
-		$suffix = $section->getHtmlIdBase($context);
+	protected function getSectionElementId(Section $section) {
+		$suffix = $section->getId();
 		if ( empty($suffix) ) {
 			$suffix = sanitize_key(
 				$section->getTitle() . '-' . substr(sha1(spl_object_hash($section)), 0, 8)
@@ -126,7 +105,7 @@ class TabbedPanelRenderer extends ClassicRenderer {
 		return 'ame-tp-section-' . $suffix;
 	}
 
-	public function enqueueDependencies(string $containerSelector = '') {
+	public function enqueueDependencies($containerSelector = '') {
 		static $done = false;
 		if ( $done ) {
 			return;

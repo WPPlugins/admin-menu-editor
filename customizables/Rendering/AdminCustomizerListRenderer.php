@@ -2,37 +2,30 @@
 
 namespace YahnisElsts\AdminMenuEditor\Customizable\Rendering;
 
-use YahnisElsts\AdminMenuEditor\Customizable\Controls\Control;
-use YahnisElsts\AdminMenuEditor\Customizable\Controls\ControlGroup;
-use YahnisElsts\AdminMenuEditor\Customizable\Controls\InterfaceStructure;
 use YahnisElsts\AdminMenuEditor\Customizable\HtmlHelper;
 use YahnisElsts\AdminMenuEditor\Customizable\Controls\Section;
 use YahnisElsts\AdminMenuEditor\Customizable\Controls\Tooltip;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
 
 class AdminCustomizerListRenderer extends Renderer {
 	protected $pendingSections = [];
-	protected $pendingSectionContext = null;
 
-	public function renderStructure(InterfaceStructure $structure, EvaluationContext $context) {
-		$this->pendingSectionContext = $context;
-
+	public function renderStructure($structure) {
 		$rootSection = new Section(
 			$structure->getTitle() ?: 'Root',
-			['id' => 'structure-root'],
-			$structure->getAsSections()
+			$structure->getAsSections(),
+			['id' => 'structure-root']
 		);
-		$this->renderSection($rootSection, $context);
+		$this->renderSection($rootSection);
 	}
 
 	protected function renderPendingSections() {
 		while (!empty($this->pendingSections)) {
 			$section = array_shift($this->pendingSections);
-			$this->renderSection($section, $this->pendingSectionContext);
+			$this->renderSection($section);
 		}
 	}
 
-	public function renderSection(Section $section, EvaluationContext $context) {
+	public function renderSection($section) {
 		echo HtmlHelper::tag('ul', [
 			'class' => 'ame-ac-section',
 			'id'    => $this->getSectionElementId($section),
@@ -51,13 +44,13 @@ class AdminCustomizerListRenderer extends Renderer {
 		</li>
 		<?php
 
-		$this->renderSectionChildren($section, $context);
+		$this->renderSectionChildren($section);
 		echo '</ul>';
 
 		$this->renderPendingSections();
 	}
 
-	protected function renderChildSection(Section $section, EvaluationContext $context) {
+	protected function renderChildSection($section) {
 		if ( $section->hasChildren() ) {
 			$this->pendingSections[] = $section;
 		}
@@ -73,7 +66,7 @@ class AdminCustomizerListRenderer extends Renderer {
 		echo '</li>';
 	}
 
-	protected function renderControlGroup(ControlGroup $group, EvaluationContext $context) {
+	protected function renderControlGroup($group) {
 		$title = $group->getTitle();
 		if ( !empty($title) ) {
 			echo '<li class="ame-ac-control ame-ac-control-group">';
@@ -83,14 +76,14 @@ class AdminCustomizerListRenderer extends Renderer {
 			echo '</li>';
 		}
 
-		$this->renderGroupChildren($group, $context);
+		$this->renderGroupChildren($group);
 	}
 
-	protected function renderUngroupedControl(Control $control, EvaluationContext $context) {
-		$this->renderControl($control, $context);
+	protected function renderUngroupedControl($control) {
+		$this->renderControl($control);
 	}
 
-	public function renderControl(Control $control, EvaluationContext $context) {
+	public function renderControl($control, $parentContext = null) {
 		$settings = $control->getSettings();
 		$settingIds = array_map(function ($setting) {
 			return $setting->getId();
@@ -116,10 +109,10 @@ class AdminCustomizerListRenderer extends Renderer {
 			'data-ac-control-type' => $control->getType(),
 		]);
 		if ( !$control->includesOwnLabel() ) {
-			$this->renderControlLabel($control, $context);
+			$this->renderControlLabel($control);
 		}
 
-		parent::renderControl($control, $context);
+		parent::renderControl($control, $parentContext);
 		echo '</li>';
 	}
 
@@ -133,17 +126,16 @@ class AdminCustomizerListRenderer extends Renderer {
 	}
 
 	/**
-	 * @param Control $control
-	 * @param EvaluationContext $context
+	 * @param \YahnisElsts\AdminMenuEditor\Customizable\Controls\Control $control
 	 * @return void
 	 */
-	protected function renderControlLabel($control, ?EvaluationContext $context) {
-		$label = $control->getLabel($context);
+	protected function renderControlLabel($control) {
+		$label = $control->getLabel();
 		if ( empty($label) ) {
 			return;
 		}
 
-		$labelForId = $control->getLabelTargetId($context);
+		$labelForId = $control->getLabelTargetId();
 		if ( $control->supportsLabelAssociation() && !empty($labelForId) ) {
 			printf(
 				'<label for="%s" class="ame-ac-control-label">%s</label>',

@@ -24,8 +24,6 @@ namespace AmeMiniFunc {
 
 		getOrElse(defaultValue: () => T): T;
 
-		getOrThrow(message?: string): T;
-
 		orNull<R extends T>(): T | R | null;
 
 		toArray(): T[];
@@ -82,10 +80,6 @@ namespace AmeMiniFunc {
 		orNull(): T | null {
 			return this.value;
 		}
-
-		getOrThrow(): T {
-			return this.value;
-		}
 	}
 
 	class None implements OptionOps<never> {
@@ -126,10 +120,6 @@ namespace AmeMiniFunc {
 
 		orNull(): null {
 			return null;
-		}
-
-		getOrThrow(message?: string): never {
-			throw new Error(message ?? 'Cannot get value from None');
 		}
 
 		flatMap<R>(f: (value: never) => Option<R>): Option<R> {
@@ -249,8 +239,6 @@ namespace AmeMiniFunc {
 	//endregion
 
 	//region Misc
-	type SetPropertyType<T, K extends keyof T, NewType> = { [P in K]: NewType } & Omit<T, K>;
-
 	export function sanitizeNumericString(str: string): string {
 		if (str === '') {
 			return ''
@@ -274,35 +262,13 @@ namespace AmeMiniFunc {
 		return sanitizedString;
 	}
 
-	export function forEachObjectKey<T extends object>(
-		collection: T,
-		callback: (key: keyof T, value: T[keyof T]) => void
-	) {
+	export function forEachObjectKey<T extends object>(collection: T, callback: (key: keyof T, value: T[keyof T]) => void) {
 		for (const k in collection) {
 			if (!collection.hasOwnProperty(k)) {
 				continue;
 			}
 			callback(k, collection[k]);
 		}
-	}
-
-	/**
-	 * Creates an object composed of the items in the given array, indexed by the specified property.
-	 *
-	 * Like _.keyBy() in lodash, but with stricter types.
-	 */
-	export function indexByProperty<
-		T extends SetPropertyType<Record<PropertyKey, unknown>, K, PropertyKey>,
-		K extends keyof T
-	>(
-		items: T[],
-		key: K
-	): Record<T[K], T> {
-		const result: Record<T[K], T> = {} as Record<T[K], T>;
-		items.forEach(item => {
-			result[item[key]] = item;
-		});
-		return result;
 	}
 	//endregion
 }

@@ -3,9 +3,7 @@
 namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
 use YahnisElsts\AdminMenuEditor\Customizable\HtmlHelper;
-
 use YahnisElsts\AdminMenuEditor\Customizable\Rendering\Renderer;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
 
 class ImageSelector extends ClassicControl {
 	protected $type = 'imageSelector';
@@ -14,12 +12,12 @@ class ImageSelector extends ClassicControl {
 	/**
 	 * @var \YahnisElsts\AdminMenuEditor\Customizable\Settings\ImageSetting
 	 */
-	protected $mainBinding;
+	protected $mainSetting;
 
-	public function renderContent(Renderer $renderer, EvaluationContext $context) {
+	public function renderContent(Renderer $renderer) {
 		self::enqueueDependencies();
 
-		$attachmentId = $this->mainBinding->getChildValue('attachmentId', 0);
+		$attachmentId = $this->mainSetting->getChildValue('attachmentId', 0);
 		if ( !empty($attachmentId) ) {
 			//Verify that the attachment exists.
 			$attachmentUrl = wp_get_attachment_image_url($attachmentId, 'full');
@@ -28,13 +26,13 @@ class ImageSelector extends ClassicControl {
 			}
 		}
 
-		$externalUrlsAllowed = $this->mainBinding->areExternalUrlsAllowed();
-		$externalUrl = $this->mainBinding->getChildValue('externalUrl', '');
+		$externalUrlsAllowed = $this->mainSetting->areExternalUrlsAllowed();
+		$externalUrl = $this->mainSetting->getChildValue('externalUrl', '');
 
-		$imageUrl = $this->mainBinding->getImageUrl();
+		$imageUrl = $this->mainSetting->getImageUrl();
 
-		$canSelectAttachment = $this->isEnabled($context) && current_user_can('upload_files');
-		$canSelectExternalUrl = $this->isEnabled($context) && $externalUrlsAllowed;
+		$canSelectAttachment = $this->isEnabled() && current_user_can('upload_files');
+		$canSelectExternalUrl = $this->isEnabled() && $externalUrlsAllowed;
 
 		echo HtmlHelper::tag('div', [
 			'class'     => 'ame-image-selector-v2',
@@ -63,22 +61,22 @@ class ImageSelector extends ClassicControl {
 		<?php
 		echo HtmlHelper::tag('input', array(
 			'type'  => 'hidden',
-			'name'  => $this->getFieldName($context, 'attachmentId'),
+			'name'  => $this->getFieldName('attachmentId'),
 			'value' => $attachmentId,
 			'class' => 'ame-image-attachment-id',
 		));
 		echo HtmlHelper::tag('input', array(
 			'type'  => 'hidden',
-			'name'  => $this->getFieldName($context, 'attachmentSiteId'),
-			'value' => $this->mainBinding['attachmentSiteId']->getValue(0),
+			'name'  => $this->getFieldName('attachmentSiteId'),
+			'value' => $this->mainSetting['attachmentSiteId']->getValue(0),
 			'class' => 'ame-image-attachment-site-id',
 		));
 		//Attachment URL will usually be overwritten on the server side, but it's useful
 		//for screens that don't trigger server-side post-processing (e.g. the "Style" dialog).
 		echo HtmlHelper::tag('input', array(
 			'type'  => 'hidden',
-			'name'  => $this->getFieldName($context, 'attachmentUrl'),
-			'value' => $this->mainBinding['attachmentUrl']->getValue(''),
+			'name'  => $this->getFieldName('attachmentUrl'),
+			'value' => $this->mainSetting['attachmentUrl']->getValue(''),
 			'class' => 'ame-image-attachment-url',
 		));
 		?>
@@ -92,7 +90,7 @@ class ImageSelector extends ClassicControl {
 					<?php
 					echo HtmlHelper::tag('input', array(
 						'type'        => 'text',
-						'name'        => $this->getFieldName($context, 'externalUrl'),
+						'name'        => $this->getFieldName('externalUrl'),
 						'value'       => $externalUrl,
 						'class'       => 'regular-text large-text code ame-external-image-url',
 						'placeholder' => 'Image URL',
@@ -106,8 +104,8 @@ class ImageSelector extends ClassicControl {
 			foreach (array('width', 'height') as $dimension) {
 				echo HtmlHelper::tag('input', array(
 					'type'  => 'hidden',
-					'name'  => $this->getFieldName($context, $dimension),
-					'value' => $this->mainBinding->getChildValue($dimension, ''),
+					'name'  => $this->getFieldName($dimension),
+					'value' => $this->mainSetting->getChildValue($dimension, ''),
 					'class' => 'ame-detected-image-' . $dimension,
 				));
 			}
@@ -124,12 +122,12 @@ class ImageSelector extends ClassicControl {
 				       value="Set External URL" <?php disabled(!$canSelectExternalUrl); ?>>
 			<?php endif; ?>
 			<a href="#" class="ame-remove-image-link" data-ac-label="Remove" <?php
-			if ( (!$this->isEnabled($context)) || (empty($attachmentId) && empty($externalUrl)) ) {
+			if ( (!$this->isEnabled()) || (empty($attachmentId) && empty($externalUrl)) ) {
 				echo ' style="display: none;" ';
 			}
 			?>>Remove Image</a>
 		</div>
-		<?php $this->outputSiblingDescription($context); ?>
+		<?php $this->outputSiblingDescription(); ?>
 		<?php
 		echo '</div>'; //Close the container div.
 	}
@@ -157,9 +155,9 @@ class ImageSelector extends ClassicControl {
 		);
 	}
 
-	protected function getKoComponentParams(EvaluationContext $context): array {
-		$params = parent::getKoComponentParams($context);
-		$params['externalUrlsAllowed'] = $this->mainBinding->areExternalUrlsAllowed();
+	protected function getKoComponentParams() {
+		$params = parent::getKoComponentParams();
+		$params['externalUrlsAllowed'] = $this->mainSetting->areExternalUrlsAllowed();
 		$params['canSelectMedia'] = current_user_can('upload_files');
 		return $params;
 	}

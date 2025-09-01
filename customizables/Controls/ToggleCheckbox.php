@@ -3,9 +3,7 @@
 namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
 use YahnisElsts\AdminMenuEditor\Customizable\HtmlHelper;
-
 use YahnisElsts\AdminMenuEditor\Customizable\Rendering\Renderer;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
 
 /**
  * A special "checkbox" that sends one value when it's checked and another value
@@ -26,9 +24,9 @@ class ToggleCheckbox extends ClassicControl {
 	protected $onValue = '1';
 	protected $offValue = '0';
 
-	public function __construct($settings = [], $params = [], $children = []) {
+	public function __construct($settings = [], $params = []) {
 		$this->hasPrimaryInput = true;
-		parent::__construct($settings, $params, $children);
+		parent::__construct($settings, $params);
 
 		if ( array_key_exists('onValue', $params) ) {
 			$this->onValue = $params['onValue'];
@@ -38,8 +36,8 @@ class ToggleCheckbox extends ClassicControl {
 		}
 	}
 
-	public function renderContent(Renderer $renderer, EvaluationContext $context) {
-		$isChecked = ($this->getMainSettingValue(null, $context) === $this->onValue);
+	public function renderContent(Renderer $renderer) {
+		$isChecked = ($this->getMainSettingValue() === $this->onValue);
 
 		//Encode non-scalar values as JSON. To simplify things for the script that
 		//receives this data, we'll either encode both values or none of them.
@@ -56,7 +54,7 @@ class ToggleCheckbox extends ClassicControl {
 			'input',
 			[
 				'type'  => 'hidden',
-				'name'  => $this->getFieldName($context),
+				'name'  => $this->getFieldName(),
 				'value' => $offString,
 				'class' => 'ame-toggle-checkbox-alternative',
 			]
@@ -72,9 +70,9 @@ class ToggleCheckbox extends ClassicControl {
 
 		//phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Method is safe, and label is allowed to have HTML.
 		echo $this->buildInputElement(
-			$context, [
+			[
 				'type'               => 'checkbox',
-				'name'               => $this->getFieldName($context),
+				'name'               => $this->getFieldName(),
 				'value'              => $onString,
 				'checked'            => $isChecked,
 				'data-ame-on-value'  => $jsonOnValue,
@@ -85,10 +83,10 @@ class ToggleCheckbox extends ClassicControl {
 					. ', offValue: ' . $jsonOffValue . ' }',
 			]
 		);
-		echo ' ', $this->getLabel($context);
+		echo ' ', $this->label;
 		//phpcs:enable
 
-		$this->outputNestedDescription($context);
+		$this->outputNestedDescription();
 		echo '</label>';
 
 		self::enqueueDependencies();
@@ -108,13 +106,13 @@ class ToggleCheckbox extends ClassicControl {
 		}
 	}
 
-	public function includesOwnLabel(): bool {
+	public function includesOwnLabel() {
 		return true;
 	}
 
-	protected function getKoComponentParams(EvaluationContext $context): array {
+	protected function getKoComponentParams() {
 		return array_merge(
-			parent::getKoComponentParams($context),
+			parent::getKoComponentParams(),
 			[
 				'onValue'  => $this->onValue,
 				'offValue' => $this->offValue,

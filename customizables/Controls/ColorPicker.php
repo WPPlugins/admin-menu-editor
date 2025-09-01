@@ -2,10 +2,8 @@
 
 namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
-
 use YahnisElsts\AdminMenuEditor\Customizable\Rendering\Renderer;
 use YahnisElsts\AdminMenuEditor\Customizable\Settings\AbstractSetting;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
 
 class ColorPicker extends ClassicControl {
 	protected $type = 'colorPicker';
@@ -14,22 +12,22 @@ class ColorPicker extends ClassicControl {
 	/**
 	 * @var AbstractSetting
 	 */
-	protected $mainBinding;
+	protected $mainSetting;
 
-	public function __construct($settings = [], $params = [], $children = []) {
+	public function __construct($settings = [], $params = []) {
 		$this->hasPrimaryInput = true;
-		parent::__construct($settings, $params, $children);
+		parent::__construct($settings, $params);
 	}
 
-	public function renderContent(Renderer $renderer, EvaluationContext $context) {
-		$value = $this->getMainSettingValue(null, $context);
+	public function renderContent(Renderer $renderer) {
+		$value = $this->getMainSettingValue();
 		if ( !is_string($value) ) {
 			$value = '';
 		}
-		$settingId = ($this->mainBinding instanceof AbstractSetting) ? $this->mainBinding->getId() : null;
+		$settingId = ($this->mainSetting instanceof AbstractSetting) ? $this->mainSetting->getId() : null;
 
 		//phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- buildInputElement() is safe
-		echo $this->buildInputElement($context, [
+		echo $this->buildInputElement([
 			'type'                => 'text',
 			'class'               => array_merge(
 				['ame-color-picker', 'ame-customizable-color-picker'],

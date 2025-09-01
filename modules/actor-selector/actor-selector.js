@@ -13,8 +13,6 @@ class AmeActorSelectorCore {
         this.allOptionEnabled = true;
         this.cachedVisibleActors = null;
         this.specialActors = [];
-        this.cachedActorObservable = null;
-        this.cachedActorObservableKo = null;
         this.actorManager = actorManager;
         if (typeof isProVersion !== 'undefined') {
             this.isProVersion = isProVersion;
@@ -66,7 +64,30 @@ class AmeActorSelectorCore {
         _.forEach(this.actorManager.getRoles(), function (role) {
             actors.push(role);
         });
-        actors.sort((a, b) => this.actorManager.compareRolesForSorting(a, b));
+        //Sort the default roles in a fixed order, the rest alphabetically.
+        const defaultRoleOrder = {
+            'role:administrator': 1,
+            'role:editor': 2,
+            'role:author': 3,
+            'role:contributor': 4,
+            'role:subscriber': 5
+        };
+        actors.sort(function (a, b) {
+            const aId = a.getId();
+            const bId = b.getId();
+            if (defaultRoleOrder.hasOwnProperty(aId) && defaultRoleOrder.hasOwnProperty(bId)) {
+                return defaultRoleOrder[aId] - defaultRoleOrder[bId];
+            }
+            else if (defaultRoleOrder.hasOwnProperty(aId)) {
+                return -1;
+            }
+            else if (defaultRoleOrder.hasOwnProperty(bId)) {
+                return 1;
+            }
+            else {
+                return a.getDisplayName().localeCompare(b.getDisplayName());
+            }
+        });
         //Include the Super Admin (multisite only).
         const user = this.actorManager.getUser(this.currentUserLogin);
         if (user && user.isSuperAdmin) {
@@ -180,19 +201,7 @@ class AmeActorSelectorCore {
         return publicObservable;
     }
     /**
-     * Like createActorObservable(), but caches the result so that multiple calls with the same
-     * Knockout instance return the same observable.
-     */
-    getActorObservable(ko) {
-        if (this.cachedActorObservable && this.cachedActorObservableKo === ko) {
-            return this.cachedActorObservable;
-        }
-        this.cachedActorObservableKo = ko;
-        this.cachedActorObservable = this.createActorObservable(ko);
-        return this.cachedActorObservable;
-    }
-    /**
-     * Select an actor based on one of these URL parameters: "selectedActor" or "selected_actor".
+     * Select an actor based on the "selected_actor" URL parameter.
      *
      * Does nothing if the parameter is not set or the actor ID is invalid.
      */
@@ -200,14 +209,11 @@ class AmeActorSelectorCore {
         if (!URLSearchParams) {
             return;
         }
-        const potentialParams = ['selectedActor', 'selected_actor'];
+        //Select an actor based on the "selected_actor" URL parameter.
         const urlParams = new URLSearchParams(window.location.search);
-        for (const item of potentialParams) {
-            const selectedActor = urlParams.get(item);
-            if (selectedActor !== null) {
-                this.setSelectedActor(selectedActor);
-                return;
-            }
+        const selectedActor = urlParams.get('selected_actor');
+        if (selectedActor !== null) {
+            this.setSelectedActor(selectedActor);
         }
     }
     openVisibleUsersDialog() {
@@ -228,9 +234,6 @@ class AmeActorSelectorCore {
                 this.saveVisibleUsers();
             }
         });
-    }
-    getVisibleUsers() {
-        return this.visibleUsers;
     }
 }
 AmeActorSelectorCore._ = wsAmeLodash;

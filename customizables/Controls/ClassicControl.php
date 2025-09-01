@@ -2,14 +2,12 @@
 
 namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
-
 abstract class ClassicControl extends Control {
 	/**
 	 * Output description before or after the control.
 	 */
-	protected function outputSiblingDescription(?EvaluationContext $context = null) {
-		$description = $this->getDescription($context);
+	protected function outputSiblingDescription() {
+		$description = $this->getDescription();
 		if ( !empty($description) ) {
 			//HTML is intentionally allowed. The description should never contain user input.
 			//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -21,8 +19,8 @@ abstract class ClassicControl extends Control {
 	 * Output description inside the control. This is primarily intended
 	 * for controls that are wrapped in a label element.
 	 */
-	protected function outputNestedDescription(?EvaluationContext $context = null) {
-		$description = $this->getDescription($context);
+	protected function outputNestedDescription() {
+		$description = $this->getDescription();
 		if ( !empty($description) ) {
 			//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo self::formatNestedDescription($description);

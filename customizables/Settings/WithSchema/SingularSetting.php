@@ -56,7 +56,11 @@ class SingularSetting extends Settings\AbstractSetting implements SettingWithSch
 	 * @return string
 	 */
 	public function encodeForForm($value) {
-		return $this->schema->encodeValueForForm($value);
+		if ( $this->schema->isStringConversionSafe() ) {
+			return (string)$value;
+		} else {
+			return wp_json_encode($value);
+		}
 	}
 
 	/**
@@ -66,7 +70,12 @@ class SingularSetting extends Settings\AbstractSetting implements SettingWithSch
 	 * @param string $value
 	 */
 	public function decodeSubmittedValue($value) {
-		return $this->schema->decodeSubmittedFormValue($value);
+		if ( $this->schema->isStringConversionSafe() ) {
+			return $value;
+		} else if ( is_string($value) ) {
+			return @json_decode($value, true);
+		}
+		return $value;
 	}
 
 	public function validateFormValue($errors, $value, $stopOnFirstError = false) {

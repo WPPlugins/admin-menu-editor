@@ -5,47 +5,44 @@ namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 use YahnisElsts\AdminMenuEditor\Customizable\HtmlHelper;
 use YahnisElsts\AdminMenuEditor\Customizable\Settings;
 use YahnisElsts\AdminMenuEditor\Customizable\Schemas;
-use YahnisElsts\AdminMenuEditor\Options\Option;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
 
 abstract class AbstractNumericControl extends ClassicControl {
 	const NUMBER_VALIDATION_PATTERN = '\\s*-?[0-9]+(?:[.,]\\d*)?\s*';
 
-	protected $customMin;
-	protected $customMax;
-	protected $customStep;
+	protected $min = null;
+	protected $max = null;
+	protected $step = null;
 
 	protected $rangeByUnit = [];
 
 	protected $spinButtonsAllowed = false;
 
-	public function __construct($settings = [], $params = [], $children = []) {
-		parent::__construct($settings, $params, $children);
+	public function __construct($settings = [], $params = []) {
+		parent::__construct($settings, $params);
 
 		//Range.
+		list($defaultMin, $defaultMax) = static::getSettingMinMax($this->mainSetting);
 		if ( array_key_exists('min', $params) ) {
-			$this->customMin = Option::some($params['min']);
+			$this->min = $params['min'];
 		} else {
-			$this->customMin = Option::none();
+			$this->min = $defaultMin;
 		}
 		if ( array_key_exists('max', $params) ) {
-			$this->customMax = Option::some($params['max']);
+			$this->max = $params['max'];
 		} else {
-			$this->customMax = Option::none();
+			$this->max = $defaultMax;
 		}
 
 		//Step.
 		if ( array_key_exists('step', $params) ) {
 			//Step must be a positive number, null, or the special value "any".
 			if ( is_numeric($params['step']) ) {
-				$this->customStep = Option::some(abs($params['step']));
+				$this->step = abs($params['step']);
 			} else if ( ($params['step'] === null) || ($params['step'] === 'any') ) {
-				$this->customStep = Option::some($params['step']);
+				$this->step = $params['step'];
 			} else {
 				throw new \InvalidArgumentException("Invalid step value: {$params['step']}");
 			}
-		} else {
-			$this->customStep = Option::none();
 		}
 
 		//Each unit can have a different range.
@@ -54,127 +51,67 @@ abstract class AbstractNumericControl extends ClassicControl {
 		}
 	}
 
-	private $cachedNumberConfig = null;
-	private $configCacheKey = null;
-
-	protected function getNumberConfig(?EvaluationContext $context = null): NumberConfig {
-		$cacheKey = ($this->mainBinding ? $this->mainBinding->getInternalStringId() : '-') . '|';
-		if ( $context ) {
-			$cacheKey .= $context->getId() . '|' . $context->getVersion();
-		} else {
-			$cacheKey .= 'no-ctx';
-		}
-
-		if ( ($this->cachedNumberConfig === null) || ($this->configCacheKey !== $cacheKey) ) {
-			$defaultConfig = static::createDefaultNumberConfig($this->mainBinding, $context);
-
-			$min = $this->customMin->getOrElse($defaultConfig->getMin());
-			$max = $this->customMax->getOrElse($defaultConfig->getMax());
-			$step = $this->customStep->getOrElse($defaultConfig->getStep());
-
-			//Estimate the max number of digits for input size adjustment.
-			$digits = null;
-			if ( is_numeric($min) && is_numeric($max) ) {
-				$digits = 1;
-				//Digits before the decimal point = greatest log10 of abs(min) and abs(max).
-				//Add 1 because log10 is one less than the number of digits (e.g. log10(1) = 0).
-				//Note the use of loose comparison to avoid "0 !== 0.0" issues.
-				if ( ($min != 0) ) {
-					$digits = max($digits, floor(log10(abs($min))) + 1);
-				}
-				if ( ($max != 0) ) {
-					$digits = max($digits, floor(log10(abs($max))) + 1);
-				}
-
-				//Add the digits after the decimal point if the step is a decimal number.
-				if ( is_numeric($step) ) {
-					$fraction = abs($step - floor($step));
-					if ( ($fraction != 0) ) {
-						$digits += floor(abs(log10(abs($fraction))));
-					}
-				}
-			}
-
-			$this->cachedNumberConfig = new NumberConfig(
-				$min,
-				$max,
-				$step,
-				$defaultConfig->mayContainFloat(),
-				$digits
-			);
-			$this->configCacheKey = $cacheKey;
-		}
-
-		return $this->cachedNumberConfig;
-	}
-
-	protected static function createDefaultNumberConfig(?Binding $binding, ?EvaluationContext $context = null): NumberConfig {
-		$setting = $binding;
-		$valueSchema = null;
-
-		if ( $context && $binding ) {
-			$setting = null;
-			$option = $context->resolve($binding);
-			if ( $option->isDefined() ) {
-				$resolution = $option->get();
-				$path = $resolution->getPathInSetting();
-				if ( empty($path) ) {
-					//It's just the setting itself.
-					$setting = $resolution->getNearestSetting();
-				} else {
-					$valueSchema = $resolution->getValueSchema();
-				}
-			}
-		}
-
-		if ( empty($setting) && empty($valueSchema) ) {
-			return new NumberConfig();
-		}
-
-		$min = null;
-		$max = null;
-		$mayContainFloat = false;
-
-		if ( !$valueSchema && ($setting instanceof Settings\WithSchema\SingularSetting) ) {
-			$valueSchema = $setting->getSchema();
+	protected static function getSettingMinMax($setting) {
+		if ( !$setting ) {
+			return [null, null];
 		}
 
 		if ( $setting instanceof Settings\NumericSetting ) {
-			$min = $setting->getMinValue();
-			$max = $setting->getMaxValue();
-			$mayContainFloat = $setting instanceof Settings\FloatSetting;
-		} else if ( $valueSchema instanceof Schemas\Number ) {
-			$min = $valueSchema->getMin();
-			$max = $valueSchema->getMax();
-			$mayContainFloat = !$valueSchema->isInt();
+			return [$setting->getMinValue(), $setting->getMaxValue()];
+		} else if ( $setting instanceof Settings\WithSchema\SingularSetting ) {
+			$schema = $setting->getSchema();
+			if ( $schema instanceof Schemas\Number ) {
+				return [$schema->getMin(), $schema->getMax()];
+			}
 		}
-
-		if ( is_numeric($min) && is_numeric($max) && $mayContainFloat ) {
-			$step = ($max - $min) / 100;
-		} else {
-			$step = 1;
-		}
-
-		return new NumberConfig($min, $max, $step, $mayContainFloat);
+		return [null, null];
 	}
 
-	protected function getSliderRanges(NumberConfig $config): array {
+	protected static function settingMayContainFloat($setting) {
+		if ( $setting instanceof Settings\WithSchema\SingularSetting ) {
+			$schema = $setting->getSchema();
+			if ( $schema instanceof Schemas\Number ) {
+				return !$schema->isInt();
+			}
+		} else if ( $setting instanceof Settings\FloatSetting ) {
+			return true;
+		}
+		return false;
+	}
+
+	protected function getSliderRanges() {
 		$sliderRanges = [];
-		if ( ($config->getMin() !== null) && ($config->getMax() !== null) ) {
+		if ( ($this->min !== null) && ($this->max !== null) ) {
 			$sliderRanges['_default'] = [
-				'min'  => $config->getMin(),
-				'max'  => $config->getMax(),
-				'step' => $config->getStep(),
+				'min'  => $this->min,
+				'max'  => $this->max,
+				'step' => $this->getDefaultStep(),
 			];
 		}
 		return array_merge($sliderRanges, $this->rangeByUnit);
 	}
 
-	protected function getBasicInputAttributes(NumberConfig $config) {
+	/**
+	 * @return float|int
+	 */
+	protected function getDefaultStep() {
+		if ( is_numeric($this->step) ) {
+			$step = (float)$this->step;
+		} else {
+			if ( self::settingMayContainFloat($this->mainSetting) ) {
+				$step = ($this->max - $this->min) / 100;
+			} else {
+				$step = 1;
+			}
+		}
+		return $step;
+	}
+
+	protected function getBasicInputAttributes() {
 		$attributes = [
-			'min'  => $config->getMin(),
-			'max'  => $config->getMax(),
-			'step' => $config->getStep(),
+			'min'  => $this->min,
+			'max'  => $this->max,
+			'step' => $this->step,
 		];
 
 		if ( $this->spinButtonsAllowed ) {
@@ -190,7 +127,6 @@ abstract class AbstractNumericControl extends ClassicControl {
 
 	protected function renderUnitDropdown(
 		Settings\AbstractSetting $unitSetting,
-		EvaluationContext        $context,
 		                         $elementAttributes = [],
 		                         $includeKoBindings = true
 	) {
@@ -205,8 +141,7 @@ abstract class AbstractNumericControl extends ClassicControl {
 		list($optionHtml, $optionBindings) = ChoiceControlOption::generateSelectOptions(
 			$units,
 			$selectedUnit,
-			$unitSetting,
-			$context
+			$unitSetting
 		);
 
 		if ( $includeKoBindings ) {
@@ -225,14 +160,13 @@ abstract class AbstractNumericControl extends ClassicControl {
 		return true;
 	}
 
-	protected function getKoComponentParams(EvaluationContext $context): array {
-		$params = parent::getKoComponentParams($context);
-		$config = $this->getNumberConfig();
-		$params['min'] = $config->getMin();
-		$params['max'] = $config->getMax();
-		$params['step'] = $config->getStep();
+	protected function getKoComponentParams() {
+		$params = parent::getKoComponentParams();
+		$params['min'] = $this->min;
+		$params['max'] = $this->max;
+		$params['step'] = $this->getDefaultStep();
 
-		$sliderRanges = $this->getSliderRanges($config);
+		$sliderRanges = $this->getSliderRanges();
 		if ( !empty($sliderRanges) ) {
 			$params['sliderRanges'] = $sliderRanges;
 		}

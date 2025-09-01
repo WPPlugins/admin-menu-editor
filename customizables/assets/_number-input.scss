@@ -1,8 +1,8 @@
 @use "sass:math";
-@use "../../css/forms";
+@import "../../css/forms";
 
 .ame-number-input-control {
-	@include forms.ame-invalid-input-styles;
+	@include ame-invalid-input-styles;
 }
 
 $smallInputWidth: 5.1em;

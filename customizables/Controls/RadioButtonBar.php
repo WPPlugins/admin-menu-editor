@@ -2,9 +2,7 @@
 
 namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
-
 use YahnisElsts\AdminMenuEditor\Customizable\Rendering\Renderer;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
 
 class RadioButtonBar extends ChoiceControl {
 	protected $type = 'radio-bar';
@@ -12,15 +10,23 @@ class RadioButtonBar extends ChoiceControl {
 
 	protected $declinesExternalLineBreaks = true;
 
-	protected string $controlClass = 'ame-radio-button-bar-control';
+	protected $controlClass = 'ame-radio-button-bar-control';
 
-	public function renderContent(Renderer $renderer, EvaluationContext $context) {
-		$fieldName = $this->getFieldName($context);
-		$currentValue = $this->mainBinding->getValue();
+	public function renderContent(Renderer $renderer) {
+		$fieldName = $this->getFieldName();
+		$currentValue = $this->mainSetting->getValue();
 
 		//phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo $this->buildFieldsetContainer($context, [$this->controlClass]);
-		foreach ($this->getOptions($context) as $option) {
+		echo $this->buildTag(
+			'fieldset',
+			[
+				'class'     => array_merge([$this->controlClass], $this->classes),
+				'style'     => $this->styles,
+				'disabled'  => !$this->isEnabled(),
+				'data-bind' => $this->makeKoDataBind($this->getKoEnableBinding()),
+			]
+		);
+		foreach ($this->options as $option) {
 			$isChecked = ($currentValue === $option->value);
 
 			echo $this->buildTag('label', array(
@@ -28,7 +34,22 @@ class RadioButtonBar extends ChoiceControl {
 				'title' => $option->description,
 			));
 
-			echo $this->generateRadioInputFor($option, $fieldName, $isChecked, $context);
+			echo $this->buildTag(
+				'input',
+				array_merge(array(
+					'type'      => 'radio',
+					'name'      => $fieldName,
+					'value'     => $this->mainSetting->encodeForForm($option->value),
+					'class'     => $this->inputClasses,
+					'checked'   => $isChecked,
+					'disabled'  => !$option->enabled,
+					'data-bind' => $this->makeKoDataBind([
+						'checked'                   => $this->getKoObservableExpression($option->value),
+						'checkedValue'              => wp_json_encode($option->value),
+						'ameObservableChangeEvents' => 'true',
+					]),
+				), $this->inputAttributes)
+			);
 
 			$buttonContent = esc_html($option->label);
 			if ( is_string($option->icon) && (strpos($option->icon, 'dashicons-') !== false) ) {

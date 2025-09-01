@@ -3,7 +3,6 @@
 namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
 use YahnisElsts\AdminMenuEditor\Customizable\Rendering\Renderer;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
 
 class CodeEditor extends ClassicControl {
 	protected $type = 'codeEditor';
@@ -17,24 +16,22 @@ class CodeEditor extends ClassicControl {
 
 	const SCRIPT_ACTION = 'admin_print_footer_scripts';
 	protected $editorSettings = [];
-	protected $initializedEditorIds = [];
+	protected $editorId = null;
 
 	protected $triedToEnqueueEditor = false;
 
-	public function __construct($settings = [], $params = [], $children = []) {
-		parent::__construct($settings, $params, $children);
+	public function __construct($settings = [], $params = []) {
+		parent::__construct($settings, $params);
 		if ( isset($params['mimeType']) ) {
 			$this->mimeType = $params['mimeType'];
 		}
 	}
 
-	public function renderContent(Renderer $renderer, EvaluationContext $context) {
-		$id = '_acm_' . $this->getHtmlIdBase($context);
-		if ( !array_key_exists($id, $this->initializedEditorIds) ) {
-			$this->initializedEditorIds[$id] = false;
-		}
+	public function renderContent(Renderer $renderer) {
+		$id = '_acm_' . $this->id;
+		$this->editorId = $id;
 
-		$stringValue = $this->getMainSettingValue('', $context);
+		$stringValue = $this->getMainSettingValue('');
 		if ( $stringValue === null ) {
 			$stringValue = '';
 		}
@@ -42,16 +39,16 @@ class CodeEditor extends ClassicControl {
 		echo '<div class="ame-code-editor-control-wrap">';
 		//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buildInputElement() is safe.
 		echo $this->buildInputElement(
-			$context, [
-			'id'    => $id,
-			'class' => 'large-text',
-			'cols'  => 100,
-			'rows'  => 5,
-		],
+			[
+				'id'    => $id,
+				'class' => 'large-text',
+				'cols'  => 100,
+				'rows'  => 5,
+			],
 			'textarea',
 			esc_textarea($stringValue)
 		);
-		$this->outputSiblingDescription($context);
+		$this->outputSiblingDescription();
 		echo '</div>';
 
 		if ( $this->enqueueCodeEditor() ) {
@@ -76,13 +73,13 @@ class CodeEditor extends ClassicControl {
 		//it is actually supported. Let's enable it explicitly. This needs to be
 		//done *before* calling wp_enqueue_code_editor() because that function
 		//uses the "lint" option to decide whether to enqueue the linter(s).
-		if ( $this->mimeType === 'text/css' ) {
+		if ($this->mimeType === 'text/css') {
 			$additionalCodeMirrorOptions['lint'] = true;
 		}
 
 		//This can return false if, for example, the user has disabled syntax highlighting.
 		$this->editorSettings = wp_enqueue_code_editor([
-			'type'       => $this->mimeType,
+			'type' => $this->mimeType,
 			'codemirror' => $additionalCodeMirrorOptions,
 		]);
 		if ( empty($this->editorSettings) ) {
@@ -121,34 +118,18 @@ class CodeEditor extends ClassicControl {
 	}
 
 	public function outputInitScript() {
-		if ( empty($this->initializedEditorIds) || empty($this->editorSettings) ) {
+		if ( !$this->editorId || empty($this->editorSettings) ) {
 			//Code editor was not enqueued for some reason.
-			return;
-		}
-
-		$pendingEditorIds = [];
-		foreach ($this->initializedEditorIds as $editorId => $isInitialized) {
-			if ( !$isInitialized ) {
-				$pendingEditorIds[] = $editorId;
-			}
-		}
-		if ( empty($pendingEditorIds) ) {
 			return;
 		}
 		?>
 		<script type="text/javascript">
 			jQuery(function () {
 				if (typeof wp['codeEditor'] !== 'undefined') {
-					<?php
-					foreach ($pendingEditorIds as $editorId) {
-						printf(
-							'wp.codeEditor.initialize(%s, %s);',
-							wp_json_encode($editorId),
-							wp_json_encode($this->editorSettings)
-						);
-						$this->initializedEditorIds[$editorId] = true;
-					}
-					?>
+					wp.codeEditor.initialize(
+						<?php echo wp_json_encode($this->editorId); ?>,
+						<?php echo wp_json_encode($this->editorSettings); ?>
+					);
 				}
 			});
 		</script>
@@ -161,12 +142,12 @@ class CodeEditor extends ClassicControl {
 		$this->enqueueCodeEditor();
 	}
 
-	protected function getKoComponentParams(EvaluationContext $context): array {
+	protected function getKoComponentParams() {
 		if ( !$this->triedToEnqueueEditor ) {
 			$this->enqueueCodeEditor();
 		}
 
-		$params = parent::getKoComponentParams($context);
+		$params = parent::getKoComponentParams();
 		$params['mimeType'] = $this->mimeType;
 		$params['editorSettings'] = $this->editorSettings;
 		return $params;

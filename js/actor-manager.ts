@@ -23,8 +23,6 @@ interface IAmeActor {
 	isUser(): this is IAmeUser;
 
 	hasOwnCap(capability: string): boolean | null;
-
-	getOwnCapabilities(): CapabilityMap | null;
 }
 
 interface IAmeUser extends IAmeActor {
@@ -37,10 +35,6 @@ interface IAmeUser extends IAmeActor {
 	 * Note that this returns role IDs, not role objects or actor IDs.
 	 */
 	getRoleIds(): string[];
-}
-
-interface IAmeRole extends IAmeActor {
-	getRoleName(): string;
 }
 
 abstract class AmeBaseActor implements IAmeActor {
@@ -82,10 +76,6 @@ abstract class AmeBaseActor implements IAmeActor {
 		return null;
 	}
 
-	getOwnCapabilities(): CapabilityMap | null {
-		return this.capabilities;
-	}
-
 	static getActorSpecificity(actorId: string) {
 		let actorType = actorId.substring(0, actorId.indexOf(':')),
 			specificity;
@@ -122,7 +112,7 @@ abstract class AmeBaseActor implements IAmeActor {
 	}
 }
 
-class AmeRole extends AmeBaseActor implements IAmeRole {
+class AmeRole extends AmeBaseActor {
 	name: string;
 
 	constructor(
@@ -143,10 +133,6 @@ class AmeRole extends AmeBaseActor implements IAmeRole {
 			return true;
 		}
 		return super.hasOwnCap(capability);
-	}
-
-	getRoleName(): string {
-		return this.name;
 	}
 }
 
@@ -229,12 +215,6 @@ class AmeSuperAdmin extends AmeBaseActor {
 	hasOwnCap(capability: string): boolean {
 		//The Super Admin has all possible capabilities except the special "do_not_allow" flag.
 		return (capability !== 'do_not_allow');
-	}
-
-	getOwnCapabilities(): CapabilityMap | null {
-		//It's not meaningful to list all capabilities of the Super Admin, because they behave as if
-		//they have all capabilities including non-existent ones.
-		return null;
 	}
 }
 
@@ -528,17 +508,6 @@ class AmeActorManager implements AmeActorManagerInterface {
 		//If we don't know what capabilities this meta capability maps to, we can't predict
 		//whether the actor has it or not.
 		if (mappedCaps.length < 1) {
-			return {prediction: null};
-		}
-		//Hacky workaround for invalid data from the server.
-		if (!(AmeActorManager._.isArray(mappedCaps))) {
-			if (console && console.warn) {
-				console.warn(
-					'AmeActorManager.maybeHasMetaCap: Invalid mapped capabilities for meta capability "'
-					+ metaCapability + '". Expected an array, got:',
-					mappedCaps
-				);
-			}
 			return {prediction: null};
 		}
 
@@ -842,31 +811,6 @@ class AmeActorManager implements AmeActorManagerInterface {
 	createUserFromProperties(properties: AmeUserPropertyMap): IAmeUser {
 		return AmeUser.createFromProperties(properties);
 	}
-
-	//Sort the default roles in a fixed order, the rest alphabetically.
-	private static defaultRoleOrder: Record<string, number> = {
-		'role:administrator': 1,
-		'role:editor': 2,
-		'role:author': 3,
-		'role:contributor': 4,
-		'role:subscriber': 5
-	};
-
-	compareRolesForSorting(a: IAmeActor, b: IAmeActor) {
-		const defaultRoleOrder = AmeActorManager.defaultRoleOrder;
-
-		const aId = a.getId();
-		const bId = b.getId();
-		if (defaultRoleOrder.hasOwnProperty(aId) && defaultRoleOrder.hasOwnProperty(bId)) {
-			return defaultRoleOrder[aId] - defaultRoleOrder[bId];
-		} else if (defaultRoleOrder.hasOwnProperty(aId)) {
-			return -1;
-		} else if (defaultRoleOrder.hasOwnProperty(bId)) {
-			return 1;
-		} else {
-			return a.getDisplayName().localeCompare(b.getDisplayName());
-		}
-	}
 }
 
 interface AmeActorManagerInterface {
@@ -885,8 +829,6 @@ interface AmeActorManagerInterface {
 	getActor(actorId: string): IAmeActor | null;
 
 	actorExists(actorId: string): boolean;
-
-	compareRolesForSorting(a: IAmeActor, b: IAmeActor): number;
 }
 
 type AmeActorFeatureMapData = { [actorId: string]: boolean };
@@ -947,26 +889,13 @@ class AmeObservableActorFeatureMap implements AmeActorFeatureMap {
 				}
 			}
 		}
-		this.numberOfObservables();
 		return result;
 	}
 
-	/**
-	 * Set all values from a map.
-	 *
-	 * Any actors not in the new map will be reset to null.
-	 */
 	setAll(values: AmeActorFeatureMapData) {
 		for (let actorId in values) {
 			if (values.hasOwnProperty(actorId)) {
 				this.set(actorId, values[actorId]);
-			}
-		}
-
-		//Reset any actors that are not in the new values.
-		for (let actorId in this.items) {
-			if (this.items.hasOwnProperty(actorId) && !values.hasOwnProperty(actorId)) {
-				this.items[actorId](null);
 			}
 		}
 	}
@@ -1353,24 +1282,6 @@ class AmeActorFeatureStrategy {
 	) {
 		if (actor === null) {
 			this.setAllActorStates(actorFeatureMap, enabled);
-			return;
-		}
-
-		//In "Some" combination mode, when the role default is `false`, explicitly disabling something
-		//for a role doesn't matter because custom role settings don't get priority. So we don't need
-		//to store a `false` value in that case.
-		if (
-			!enabled
-			&& (this.settings.roleCombinationMode === AmeRoleCombinationMode.Some)
-			//Is this a role actor?
-			&& actor.getId().startsWith('role:')
-			//Is the effective default for all roles `false`?
-			&& (
-				(this.settings.roleDefault === false)
-				|| ((this.settings.roleDefault === null) && !this.settings.noValueDefault)
-			)
-		) {
-			actorFeatureMap.reset(actor.getId());
 			return;
 		}
 

@@ -2,9 +2,7 @@
 
 namespace YahnisElsts\AdminMenuEditor\Customizable\Builders;
 
-use YahnisElsts\AdminMenuEditor\Customizable\Controls\Binding;
 use YahnisElsts\AdminMenuEditor\Customizable\Settings;
-use YahnisElsts\AdminMenuEditor\WireDSL\Expression;
 
 /**
  * @template ElementClass
@@ -20,13 +18,13 @@ class ControlBuilder extends BaseElementBuilder {
 	 * @param array $settings
 	 * @param array $params
 	 */
-	public function __construct($controlClass, $settings = array(), $params = array(), $children = []) {
-		parent::__construct($controlClass, $params, $children);
+	public function __construct($controlClass, $settings = array(), $params = array()) {
+		parent::__construct($controlClass, $params);
 		$this->settings = $settings;
 	}
 
 	/**
-	 * @param string|Expression|Binding|null $text
+	 * @param string|null $text
 	 * @return $this
 	 */
 	public function label($text) {
@@ -95,15 +93,11 @@ class ControlBuilder extends BaseElementBuilder {
 		return new GroupBuilder($groupTitle, array($this));
 	}
 
-	public function getSettings() {
-		return $this->settings;
-	}
-
 	/**
 	 * @return ElementClass
 	 */
 	public function build() {
 		$className = $this->elementClass;
-		return new $className($this->settings, $this->buildParams(), $this->buildChildren());
+		return new $className($this->settings, $this->params);
 	}
 }

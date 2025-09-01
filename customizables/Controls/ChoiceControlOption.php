@@ -3,25 +3,23 @@
 namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
 use YahnisElsts\AdminMenuEditor\Customizable\HtmlHelper;
-use YahnisElsts\AdminMenuEditor\Customizable\Settings\AbstractSetting;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
+use YahnisElsts\AdminMenuEditor\Customizable\Settings;
 
 class ChoiceControlOption extends CollectionControlOption {
 	/**
 	 * @param CollectionControlOption[] $options
 	 * @param mixed $selectedValue
-	 * @param AbstractSetting $setting
-	 * @param EvaluationContext $context
+	 * @param Settings\AbstractSetting $setting
 	 * @return array
 	 */
-	public static function generateSelectOptions(array $options, $selectedValue, Binding $setting, EvaluationContext $context): array {
+	public static function generateSelectOptions(array $options, $selectedValue, Settings\AbstractSetting $setting): array {
 		$htmlLines = [];
 
 		foreach ($options as $option) {
 			$htmlLines[] = HtmlHelper::tag(
 				'option',
 				[
-					'value'    => $context->encodeValueForForm($setting, $option->value),
+					'value'    => $setting->encodeForForm($option->value),
 					'selected' => ($selectedValue === $option->value),
 					'disabled' => !$option->enabled,
 

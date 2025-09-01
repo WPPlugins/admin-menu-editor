@@ -2,32 +2,27 @@
 
 namespace YahnisElsts\AdminMenuEditor\Customizable\Builders;
 
-use YahnisElsts\AdminMenuEditor\Customizable\Controls\ControlGroup;
+use YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
 class GroupBuilder extends ContainerBuilder {
 	public function __construct($title = '', $children = array()) {
-		parent::__construct(ControlGroup::class, $title, $children);
+		parent::__construct(Controls\ControlGroup::class, $title, $children);
 	}
 
 	/**
-	 * @return ControlGroup
+	 * @return \YahnisElsts\AdminMenuEditor\Customizable\Controls\ControlGroup
 	 */
 	public function build() {
-		return new ControlGroup($this->title, $this->buildParams(), $this->buildChildren());
+		return new Controls\ControlGroup($this->title, $this->buildChildren(), $this->params);
 	}
 
-	public function stacked($isStacked = true): self {
+	public function stacked($isStacked = true) {
 		$this->params['stacked'] = $isStacked;
 		return $this;
 	}
 
-	public function fieldset($wantsFieldset = true): self {
+	public function fieldset($wantsFieldset = true) {
 		$this->params['fieldset'] = $wantsFieldset;
-		return $this;
-	}
-
-	public function fullWidth(): self {
-		$this->params['fullWidth'] = true;
 		return $this;
 	}
 }

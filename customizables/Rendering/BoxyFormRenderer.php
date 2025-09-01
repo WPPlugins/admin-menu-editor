@@ -2,16 +2,12 @@
 
 namespace YahnisElsts\AdminMenuEditor\Customizable\Rendering;
 
-use YahnisElsts\AdminMenuEditor\Customizable\Controls\ControlGroup;
-use YahnisElsts\AdminMenuEditor\Customizable\Controls\InterfaceStructure;
-use YahnisElsts\AdminMenuEditor\Customizable\Controls\Section;
 use YahnisElsts\AdminMenuEditor\Customizable\HtmlHelper;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
 
 class BoxyFormRenderer extends ClassicRenderer {
 	protected $fullWidthGroupsEnabled = false;
 
-	public function renderStructure(InterfaceStructure $structure, EvaluationContext $context) {
+	public function renderStructure($structure) {
 		//Separate sections into the main column and sidebar.
 		$main = [];
 		$sidebar = [];
@@ -24,14 +20,14 @@ class BoxyFormRenderer extends ClassicRenderer {
 		}
 
 		if ( empty($sidebar) ) {
-			parent::renderStructure($structure, $context);
+			parent::renderStructure($structure);
 			return;
 		}
 
 		//Render the main column.
 		echo '<div class="ame-form-box-main-column">';
 		foreach ($main as $section) {
-			$this->renderSection($section, $context);
+			$this->renderSection($section);
 		}
 		echo '</div>';
 
@@ -39,14 +35,14 @@ class BoxyFormRenderer extends ClassicRenderer {
 		echo '<div class="ame-form-box-sidebar-column">';
 		$this->fullWidthGroupsEnabled = true;
 		foreach ($sidebar as $section) {
-			$this->renderSection($section, $context);
+			$this->renderSection($section);
 		}
 		$this->fullWidthGroupsEnabled = false;
 		echo '</div>';
 		echo '<div class="clear"></div>';
 	}
 
-	public function renderSection(Section $section, EvaluationContext $context) {
+	public function renderSection($section) {
 		echo HtmlHelper::tag('div', ['class' => 'ame-form-section ame-form-box']);
 
 		$title = $section->getTitle();
@@ -57,26 +53,25 @@ class BoxyFormRenderer extends ClassicRenderer {
 			echo '</h2></div>';
 		}
 
-		$description = $section->getDescription($context);
+		$description = $section->getDescription();
 		if ( !empty($description) ) {
 			//phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML intentionally allowed.
 			echo "\n", '<p>', $description, '</p>';
 		}
 
 		echo '<div class="ame-form-box-content">';
-		$this->renderSectionChildren($section, $context);
+		$this->renderSectionChildren($section);
 		echo "</div>\n";
 
 		echo '</div>';
 	}
 
 	/**
-	 * @param ControlGroup $group
-	 * @param EvaluationContext $context
+	 * @param \YahnisElsts\AdminMenuEditor\Customizable\Controls\ControlGroup $group
 	 * @return void
 	 */
-	protected function renderControlGroup(ControlGroup $group, EvaluationContext $context) {
-		$id = $group->getHtmlIdBase($context);
+	protected function renderControlGroup($group) {
+		$id = $group->getId();
 
 		$groupClasses = array_merge(['ame-form-box-group'], $group->getClasses());
 		echo HtmlHelper::tag(
@@ -99,13 +94,13 @@ class BoxyFormRenderer extends ClassicRenderer {
 		}
 
 		echo HtmlHelper::tag('div', ['class' => $contentClasses]);
-		$this->renderGroupChildren($group, $context);
+		$this->renderGroupChildren($group);
 		echo '</div>';
 
 		echo '</div>';
 	}
 
-	public function enqueueDependencies(string $containerSelector = '') {
+	public function enqueueDependencies($containerSelector = '') {
 		static $done = false;
 		if ( $done ) {
 			return;

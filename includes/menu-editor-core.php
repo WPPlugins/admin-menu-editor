@@ -1,11 +1,5 @@
 <?php
 
-use YahnisElsts\AdminMenuEditor\Dashboard\AdminPageTab;
-use YahnisElsts\AdminMenuEditor\Dashboard\DashboardServiceRegistry;
-use YahnisElsts\AdminMenuEditor\Dashboard\LegacyTab;
-use YahnisElsts\AdminMenuEditor\Dashboard\PageActions\ActionApp;
-use YahnisElsts\AdminMenuEditor\EasyHide\HideableItemStore;
-use YahnisElsts\AdminMenuEditor\Options\Option;
 use YahnisElsts\AdminMenuEditor\WebpackRegistry\WebpackAssetRegistry;
 use YahnisElsts\WpDependencyWrapper\v1\ScriptDependency;
 
@@ -102,6 +96,16 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	private $menu_url_blacklist = array();
 
 	/**
+	 * @var array Menu editor page tabs.
+	 */
+	private $tabs = array();
+
+	/**
+	 * @var string The slug of the current settings tab, if any.
+	 */
+	private $current_tab = '';
+
+	/**
 	 * @var ameModule[] List of modules that were loaded for the current request.
 	 */
 	private $loaded_modules = array();
@@ -150,7 +154,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	private $jquery_plugin_instances = array();
 
 	/**
-	 * @var null|WebpackAssetRegistry
+	 * @var null|\YahnisElsts\AdminMenuEditor\WebpackRegistry\WebpackAssetRegistry
 	 */
 	private $webpack_registry = null;
 
@@ -390,10 +394,12 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			'admin.php?page=afrsm-page-add-ons'          => true,
 			'admin.php?page=afrsm-pro-dashboard'         => true,
 			'admin.php?page=dots_store'                  => 'submenu',
-			//WooCommerce Product Options 2.6.2
-			'admin.php?page=woocommerce-product-options-setup-wizard'  => true,
-			//WooCommerce Quantity Manager 2.4.3
-			'admin.php?page=woocommerce-quantity-manager-setup-wizard' => true,
+		);
+
+		//Let other plugins add their own blacklisted URLs.
+		$this->menu_url_blacklist = apply_filters(
+			'admin_menu_editor-menu_url_blacklist',
+			$this->menu_url_blacklist
 		);
 
 		//AJAXify hints and warnings
@@ -458,7 +464,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 				];
 			}
 		);
-		$this->current_tab = Option::none();
 
 		//"Test Access" feature.
 		if ( (defined('DOING_AJAX') && DOING_AJAX) || isset($this->get['ame-test-menu-access-as']) ) {
@@ -549,9 +554,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 
 			$this->module_load_state[$id] = self::MODULE_STATE_LOADING;
 
-			if ( !empty($module['path']) ) {
-				include($module['path']);
-			}
+			include ($module['path']);
 			if ( !empty($module['className']) ) {
 				$instance = new $module['className']($this);
 				$this->loaded_modules[$id] = $instance;
@@ -566,7 +569,15 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		if ( $this->module_loader_recursion_depth === 1 ) {
 			$this->are_modules_loaded = true;
 
-			$this->setup_tabs();
+			//Set up the tabs for the menu editor page. Many tabs are provided by modules.
+			$firstTabs = array('editor' => 'Admin Menu');
+			if ( is_network_admin() ) {
+				//TODO: This could be in extras.php
+				$firstTabs = array('network-admin-menu' => 'Network Admin Menu');
+			}
+			$this->tabs = apply_filters('admin_menu_editor-tabs', $firstTabs);
+			//The "Settings" tab is always last.
+			$this->tabs['settings'] = 'Settings';
 		}
 
 		$this->module_loader_recursion_depth--;
@@ -615,30 +626,23 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			return;
 		}
 
+		//Menu reset (for emergencies). Executed by accessing http://example.com/wp-admin/?reset_admin_menu=1
+		$reset_requested = isset($this->get['reset_admin_menu']) && $this->get['reset_admin_menu'];
+		if ( $reset_requested && $this->current_user_can_edit_menu() ){
+			$this->set_custom_menu(null);
+		}
+
 		//The menu editor is only visible to users with the manage_options privilege.
 		//Or, if the plugin is installed in mu-plugins, only to the site administrator(s).
 		if ( $this->current_user_can_edit_menu() ){
 			$this->log_security_note('Current user can edit the admin menu.');
 
 			//Determine the current menu editor page tab.
-			$tab_title = '';
 			reset($this->tabs);
-			//This shouldn't pick a tab when not on the menu editor page.
-			if ( isset($this->get['page']) && ($this->get['page'] == 'menu_editor') ) {
-
-				$firstTabSlug = key($this->tabs);
-				$currentTabSlug = isset($this->get['sub_section']) ? strval($this->get['sub_section']) : $firstTabSlug;
-				if ( isset($this->tabs[$currentTabSlug]) ) {
-					$this->current_tab = Option::some($this->tabs[$currentTabSlug]);
-				} else if ( $firstTabSlug && isset($this->tabs[$firstTabSlug]) ) {
-					$this->current_tab = Option::some($this->tabs[$firstTabSlug]);
-				} else {
-					$this->current_tab = Option::none();
-				}
-
-				if ( $this->current_tab->exists(fn($tab) => $tab->getSlug() !== 'editor') ) {
-					$tab_title = ' - ' . $this->current_tab->map(fn($tab) => $tab->getTitle())->getOrElse('');
-				}
+			$this->current_tab = isset($this->get['sub_section']) ? strval($this->get['sub_section']) : key($this->tabs);
+			$tab_title = '';
+			if ($this->current_tab !== 'editor' && isset($this->tabs[$this->current_tab])) {
+				$tab_title = ' - ' . $this->tabs[$this->current_tab];
 			}
 
 			$parent_slug = is_network_admin() ? 'settings.php' : 'options-general.php';
@@ -703,7 +707,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		$this->item_templates = $templateBuilder->build(
 			$this->default_wp_menu,
 			$this->default_wp_submenu,
-			$this->get_menu_url_black_list()
+			$this->menu_url_blacklist
 		);
 
 		//Store the default order for later. It will be used when (re)inserting unused items into the menu.
@@ -731,7 +735,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			&& !$this->menu_structure_feature->isCustomizationDisabled()
 		) {
 			//Convert our custom menu to the $menu + $submenu structure used by WP.
-			//Note: This method sets up multiple internal fields and may cause side effects.
+			//Note: This method sets up multiple internal fields and may cause side-effects.
 			$this->user_cap_cache_enabled = true;
 			$this->build_custom_wp_menu($this->merged_custom_menu['tree']);
 			$this->user_cap_cache_enabled = false;
@@ -821,21 +825,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			10,
 			2
 		);
-	}
-
-	private $is_menu_url_blacklist_filtered = false;
-
-	private function get_menu_url_black_list() {
-		if ( !$this->is_menu_url_blacklist_filtered ) {
-			$this->is_menu_url_blacklist_filtered = true; //Set early in case or unexpected recursion.
-
-			//Let other plugins add their own blacklisted URLs.
-			$this->menu_url_blacklist = apply_filters(
-				'admin_menu_editor-menu_url_blacklist',
-				$this->menu_url_blacklist
-			);
-		}
-		return $this->menu_url_blacklist;
 	}
 
 	/**
@@ -1005,38 +994,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			AME_ROOT_DIR . '/js/knockout.js'
 		);
 
-		//Lodash library
-		$lodash = ScriptDependency::create(
-			plugins_url('js/lodash4.min.js', $this->plugin_file),
-			'ame-lodash',
-			AME_ROOT_DIR . '/js/lodash4.min.js'
-		)
-			//Make sure Lodash doesn't conflict with the copy of Underscore that's bundled with WordPress.
-			//Revert the "_" variable to its original value and store Lodash in "wsAmeLodash" instead.
-			->addInlineScript('window.wsAmeLodash = _.noConflict();');
-
-
-		//Mini utilities for more functional programming.
-		$miniFunc = ScriptDependency::create(
-			plugins_url('js/mini-func.js', $this->plugin_file),
-			'ame-mini-functional-lib',
-			AME_ROOT_DIR . '/js/mini-func.js'
-		);
-
-		$koExtensions = ScriptDependency::create(
-			plugins_url('js/ko-extensions.js', $this->plugin_file),
-			'ame-ko-extensions',
-			AME_ROOT_DIR . '/js/ko-extensions.js',
-			array(
-				$knockout,
-				$lodash,
-				$miniFunc,
-				'jquery',
-				'jquery-ui-dialog',
-				'wp-color-picker',
-			)
-		);
-
 		$deps = [
 			$knockout,
 
@@ -1047,9 +1004,15 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 				$knockout->getAbsoluteFilePath()
 			),
 
-			$lodash,
-			$koExtensions,
-			$miniFunc,
+			//Lodash library
+			ScriptDependency::create(
+				plugins_url('js/lodash4.min.js', $this->plugin_file),
+				'ame-lodash',
+				AME_ROOT_DIR . '/js/lodash4.min.js'
+			)
+				//Make sure Lodash doesn't conflict with the copy of Underscore that's bundled with WordPress.
+				//Revert the "_" variable to its original value and store Lodash in "wsAmeLodash" instead.
+				->addInlineScript('window.wsAmeLodash = _.noConflict();'),
 
 			//Knockout bindings for the jQuery UI sortable functionality.
 			ScriptDependency::create(
@@ -1061,6 +1024,21 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 					$knockout, 'jquery', 'jquery-ui-sortable',
 					'jquery-ui-draggable', 'jquery-ui-droppable'
 				),
+
+			//Miscellaneous Knockout extensions.
+			ScriptDependency::create(
+				plugins_url('js/free-ko-extensions.js', $this->plugin_file),
+				'ame-free-ko-extensions',
+				AME_ROOT_DIR . '/js/free-ko-extensions.js'
+			)
+				->addDependencies($knockout),
+
+			//Mini utilities for more functional programming.
+			ScriptDependency::create(
+				plugins_url('js/mini-func.js', $this->plugin_file),
+				'ame-mini-functional-lib',
+				AME_ROOT_DIR . '/js/mini-func.js'
+			),
 		];
 
 		$libraries = [];
@@ -1094,9 +1072,9 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	}
 
 	/**
-	 * @return ameBaseScriptDependencies
+	 * @return array<string,ScriptDependency>
 	 */
-	public function get_base_dependencies(): ameBaseScriptDependencies {
+	public function get_base_dependencies() {
 		static $deps = null;
 		if ( $deps !== null ) {
 			return $deps;
@@ -1193,7 +1171,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		$deps[$settingsPageUtils->getHandle()] = $settingsPageUtils;
 
 		$deps = apply_filters('admin_menu_editor-base_scripts', $deps);
-		$deps = new ameBaseScriptDependencies($deps);
 
 		return $deps;
 	}
@@ -1381,10 +1358,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			apply_filters('admin_menu_editor-editor_script_dependencies', $editor_dependencies)
 		);
 
-		$this->current_tab->each(function (AdminPageTab $tab) {
-			$tab->enqueueScripts();
-			do_action('admin_menu_editor-enqueue_scripts-' . $tab->getSlug());
-		});
+		do_action('admin_menu_editor-enqueue_scripts-' . $this->current_tab);
 
 		//Actors (roles and users) are used in the permissions UI, so we need to pass them along.
 		//TODO: This is redundant. Consider using the actor manager or selector instead.
@@ -1431,7 +1405,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		$script_data = array(
 			'imagesUrl' => plugins_url('images', $this->plugin_file),
 			'adminAjaxUrl' => admin_url('admin-ajax.php'),
-			'hideAdvancedSettings' => (bool)$this->options['hide_advanced_settings'],
+			'hideAdvancedSettings' => (boolean)$this->options['hide_advanced_settings'],
 			'showExtraIcons' => true, //No longer used.
 			'submenuIconsEnabled' => $this->options['submenu_icons_enabled'],
 
@@ -1589,11 +1563,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	function enqueue_styles(){
 		wp_enqueue_auto_versioned_style('jquery-qtip-syle', plugins_url('css/jquery.qtip.min.css', $this->plugin_file));
 
-		//Register 'menu-editor-base-style', which is a dependency of all colour schemes.
-		//We need this call here and not just in enqueue_scripts() because "admin_print_styles-$page"
-		//runs before "admin_print_scripts-$page".
-		$this->register_base_dependencies();
-
 		wp_register_auto_versioned_style(
 			'menu-editor-colours-classic',
 			plugins_url('css/style-classic.css', $this->plugin_file),
@@ -1625,10 +1594,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		wp_enqueue_style('menu-editor-colours-' . $scheme);
 		wp_enqueue_style('wp-color-picker');
 
-		$this->current_tab->each(function (AdminPageTab $tab) {
-			$tab->enqueueStyles();
-			do_action('admin_menu_editor-enqueue_styles-' . $tab->getSlug());
-		});
+		do_action('admin_menu_editor-enqueue_styles-' . $this->current_tab);
 	}
 
 	/**
@@ -2837,16 +2803,8 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			));
 		}
 
-		$action = $this->post['action'] ?? ($this->get['action'] ?? '');
+		$action = isset($this->post['action']) ? $this->post['action'] : (isset($this->get['action']) ? $this->get['action'] : '');
 		if ( !empty($action) ) {
-			$actionApp = new ActionApp();
-			do_action('admin_menu_editor-register_page_actions', $actionApp);
-			if ( $actionApp->run($action, $this) ) {
-				//The action was handled by a registered handler. In most cases, the handler will
-				//explicitly exit() or redirect, so this is just a fallback for edge cases.
-				return;
-			}
-
 			do_action('admin_menu_editor-page_action-' . $action, $this->post);
 		}
 		do_action('admin_menu_editor-header', $action, $this->post);
@@ -2867,37 +2825,28 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			}
 		}
 
-		$currentTabSlug = isset($this->current_tab)
-			? $this->current_tab->map(fn($t) => $t->getSlug())->getOrElse('')
-			: '';
-
-		if ( $currentTabSlug === 'settings' ) {
+		if ( $this->current_tab === 'settings' ) {
 			$this->display_plugin_settings_ui();
-		} else if ( $currentTabSlug == 'generate-menu-dashicons' ) {
+		} else if ( $this->current_tab == 'generate-menu-dashicons' ) {
 			require dirname(__FILE__) . '/generate-menu-dashicons.php';
-		} else if ( $currentTabSlug === 'repair-database' ) {
+		} else if ( $this->current_tab === 'repair-database' ) {
 			$this->repair_database();
 		} else if ( $this->is_editor_page() ) {
 			$this->display_editor_ui();
-		} else if ( isset($this->current_tab) ) {
-			$this->current_tab->each(function(AdminPageTab $tab) {
-				$tab->display();
-				do_action('admin_menu_editor-section-' . $tab->getSlug());
-			});
+		} else {
+			do_action('admin_menu_editor-section-' . $this->current_tab);
 		}
 
-		//Let the Pro version script output its extra HTML & scripts.
+		//Let the Pro version script output it's extra HTML & scripts.
 		do_action('admin_menu_editor-footer');
-		do_action('admin_menu_editor-footer-' . $currentTabSlug, $action);
+		do_action('admin_menu_editor-footer-' . $this->current_tab, $action);
 	}
 
 	public function trigger_tab_load_event() {
 		//Modules can use this hook in place of the "load-$page_hook" action. This way a module
 		//doesn't need to know what the page hook is, and it can easily target a specific tab.
 		if ( !empty($this->current_tab) ) {
-			$this->current_tab->each(function (AdminPageTab $tab) {
-				do_action('admin_menu_editor-load_tab-' . $tab->getSlug());
-			});
+			do_action('admin_menu_editor-load_tab-' . $this->current_tab);
 		}
 	}
 
@@ -3230,7 +3179,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 				$activeModules
 			);
 
-			$this->options = apply_filters('admin_menu_editor-settings_to_save', $this->options, $this->post);
 			do_action('admin_menu_editor-settings_changed', $this->post);
 
 			$this->save_options();
@@ -3274,14 +3222,12 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	 */
 	private function display_editor_ui() {
 		//Prepare a bunch of parameters for the editor.
-		$currentTabSlug = $this->current_tab->map(fn($tab) => $tab->getSlug())->getOrElse('');
-
 		$editor_data = array(
 			'message' => isset($this->get['message']) ? intval($this->get['message']) : null,
 			'images_url' => plugins_url('images', $this->plugin_file),
 			'hide_advanced_settings' => $this->options['hide_advanced_settings'],
 			'show_extra_icons' => $this->options['show_extra_icons'],
-			'current_tab_url' => $this->get_plugin_page_url(array('sub_section' => $currentTabSlug)),
+			'current_tab_url' => $this->get_plugin_page_url(array('sub_section' => $this->current_tab)),
 			'settings_page_url' => $this->get_settings_page_url(),
 			'show_deprecated_hide_button' => $this->options['show_deprecated_hide_button'],
 			'dashicons_available' => wp_style_is('dashicons', 'done'),
@@ -3355,11 +3301,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	 * @return array
 	 */
 	private function get_default_menu() {
-		$default_tree = ameMenu::wp2tree(
-			$this->default_wp_menu,
-			$this->default_wp_submenu,
-			$this->get_menu_url_black_list()
-		);
+		$default_tree = ameMenu::wp2tree($this->default_wp_menu, $this->default_wp_submenu, $this->menu_url_blacklist);
 		try {
 			$default_menu = ameMenu::load_array($default_tree);
 		} catch (InvalidMenuException $e) {
@@ -3392,14 +3334,10 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	/**
 	 * Display the header of the "Menu Editor" page.
 	 * This includes the page heading and tab list.
-	 *
+	 * 
 	 * @param array $extra_wrap_classes Additional CSS classes to add to the page wrapper.
 	 */
 	public function display_settings_page_header($extra_wrap_classes = []) {
-		if ( !$this->is_pro_version() ) {
-			$this->output_upgrade_to_pro_button_script();
-		}
-
 		$wrap_classes = array('wrap');
 		if ( $this->is_pro_version() ) {
 			$wrap_classes[] = 'ame-is-pro-version';
@@ -3435,13 +3373,13 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		}
 		settings_errors('ame-settings-page');
 
-		if ( $saved && ($this->current_tab->exists(fn($tab) => $tab->getSlug() === 'editor')) ) {
+		if ( $saved && ($this->current_tab === 'editor') ) {
 			$this->menu_structure_feature->onSettingsSaved();
 		}
 
-		$this->current_tab->each(
-			fn($tab) => do_action('admin_menu_editor-tab_admin_notices-' . $tab->getSlug())
-		);
+		if ( !empty($this->current_tab) ) {
+			do_action('admin_menu_editor-tab_admin_notices-' . $this->current_tab);
+		}
 	}
 
 	private function get_settings_page_heading_text() {
@@ -3465,15 +3403,14 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			'<span id="ws_ame_tab_leader_heading">%s</span>',
 			esc_html($this->get_settings_page_heading_text())
 		);
-		$currentTabSlug = $this->current_tab->map(fn(AdminPageTab $tab) => $tab->getSlug())->getOrElse('');
 
-		foreach($this->tabs as $slug => $tab) {
+		foreach($this->tabs as $slug => $title) {
 			printf(
 				'<a href="%s" id="%s" class="nav-tab%s">%s</a>',
 				esc_attr($this->get_tab_url($slug)),
 				esc_attr('ws_ame_' . $slug . '_tab'),
-				$slug === $currentTabSlug ? ' nav-tab-active' : '',
-				esc_html($tab->getTitle())
+				$slug === $this->current_tab ? ' nav-tab-active' : '',
+				esc_html($title)
 			);
 		}
 		echo '</h2>';
@@ -3491,25 +3428,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		$db_option_name = $this->option_name;
 
 		require dirname(__FILE__) . '/settings-page.php';
-	}
-
-	private function output_upgrade_to_pro_button_script() {
-		//Output the JS that adds the "Upgrade to Pro" button to the screen options area.
-		?>
-		<script type="text/javascript">
-			(function ($) {
-				let screenLinks = $('#screen-meta-links');
-				if (screenLinks.length <= 0) {
-					 screenLinks = $('<div id="screen-meta-links"></div>').prependTo('#wpbody-content');
-				}
-				screenLinks.append(
-					'<div id="ws-pro-version-notice" class="custom-screen-meta-link-wrap">' +
-					'<a href="https://adminmenueditor.com/upgrade-to-pro/?utm_source=Admin%2BMenu%2BEditor%2Bfree&utm_medium=text_link&utm_content=top_upgrade_link&utm_campaign=Plugins" id="ws-pro-version-notice-link" class="show-settings custom-screen-meta-link" target="_blank" title="View Pro version details">Upgrade to Pro</a>' +
-					'</div>'
-				);
-			})(jQuery);
-		</script>
-		<?php
 	}
 
 	/**
@@ -3553,79 +3471,19 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		return $this->is_tab_open('settings');
 	}
 
-	//region Tabs
-
-	/**
-	 * @var array<string, AdminPageTab> Menu editor page tabs.
-	 */
-	private array $tabs = array();
-
-	/**
-	 * @var Option<AdminPageTab> The current settings tab, if any.
-	 */
-	private Option $current_tab;
-
-	private bool $tabs_initialized = false;
-
-	/**
-	 * Set up the tabs for the menu editor page. Many tabs are provided by modules.
-	 *
-	 * @return void
-	 */
-	private function setup_tabs() {
-		if ( $this->tabs_initialized ) {
-			return;
-		}
-
-		//First tab: The menu editor itself.
-		if ( is_network_admin() ) {
-			$firstTab = ['network-admin-menu', 'Network Admin Menu'];
-		} else {
-			$firstTab = ['editor', 'Admin Menu'];
-		}
-		$this->register_tab(new LegacyTab($firstTab[0], $firstTab[1], $this));
-
-		//Normal tabs.
-		do_action('admin_menu_editor-register_tabs', $this);
-
-		//Legacy tabs (slug => title).
-		$legacyTabs = apply_filters_deprecated(
-			'admin_menu_editor-tabs',
-			[[]],
-			'2.37.2',
-			'admin_menu_editor-register_tabs',
-		);
-		foreach ($legacyTabs as $slug => $title) {
-			$this->register_tab(new LegacyTab($slug, $title, $this));
-		}
-
-		//The "Settings" tab is always last.
-		$this->register_tab(new LegacyTab('settings', 'Settings', $this, 100));
-
-		//Sort the tabs by their order setting.
-		uasort($this->tabs, fn(AdminPageTab $a, AdminPageTab $b) => $a->getOrder() <=> $b->getOrder());
-
-		$this->tabs_initialized = true;
-	}
-
-	public function register_tab(AdminPageTab $tab) {
-		$this->tabs[$tab->getSlug()] = $tab;
-	}
-
 	/**
 	 * Check if the specified AME settings tab is currently open.
 	 *
 	 * @param string $tab_slug
 	 * @return bool
 	 */
-	public function is_tab_open($tab_slug): bool {
+	public function is_tab_open($tab_slug) {
 		return is_admin()
-			&& isset($this->get['page']) && ($this->get['page'] == 'menu_editor')
-			&& isset($this->current_tab)
-			&& ($this->current_tab->exists(fn($tab) => $tab->getSlug() === $tab_slug));
+			&& ($this->current_tab === $tab_slug)
+			&& isset($this->get['page']) && ($this->get['page'] == 'menu_editor');
 	}
 
-	public function is_tab_registered($tab_slug): bool {
+	public function is_tab_registered($tab_slug) {
 		return isset($this->tabs[$tab_slug]);
 	}
 
@@ -3633,14 +3491,12 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	 * @param string $tab_slug
 	 * @return string|null
 	 */
-	public function get_tab_url($tab_slug): ?string {
+	public function get_tab_url($tab_slug) {
 		if ( !$this->is_tab_registered($tab_slug) ) {
 			return null;
 		}
 		return add_query_arg('sub_section', $tab_slug, self_admin_url($this->settings_link));
 	}
-
-	//endregion
 
 	/**
 	 * Get the list of virtual capabilities.
@@ -3870,7 +3726,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			'hierarchical' => false,
 			'post_status' => array('publish', 'private'),
 			'number' => 50, //Semi-arbitrary. We do need a limit - some users could have thousands of pages.
-			'perm' => 'readable'
 		));
 		/** @var WP_Post[] $pages */
 		$blog_id = get_current_blog_id();
@@ -3904,12 +3759,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 
 		if ( $should_switch ) {
 			switch_to_blog($blog_id);
-		}
-
-		//If we switched to a different blog, the current user could have different role/permissions.
-		//So we need to check if they can read the post on that blog.
-		if ( !current_user_can('read_post', $post_id) ) {
-			exit(wp_json_encode(array('error' => 'You don\'t have sufficient permissions to view this page.')));
 		}
 
 		$page = get_post($post_id);
@@ -4235,7 +4084,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		$params = array();
 		if ( !empty($parsed['query']) ) {
 			wp_parse_str($parsed['query'], $params);
-		}
+		};
 		$parsed['params'] = $params;
 
 		return $parsed;
@@ -4344,10 +4193,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			return $this->reverse_item_lookup[$url];
 		}
 		return null;
-	}
-
-	public function can_find_items_by_url() {
-		return !empty($this->reverse_item_lookup);
 	}
 
 	public function castValuesToBool($capabilities) {
@@ -5044,13 +4889,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			return $capabilities;
 		}
 
-		//Compatibility fix for ActivityPub 7.8.5.
-		//ActivityPub incorrectly returns false from its "user_has_cap" filter when checking
-		//for the 'edit_post' capability at least in some situations.
-		if ( !is_array($capabilities) ) {
-			return $capabilities;
-		}
-
 		//The second entry of the $args array should be the user ID
 		if ( count($args) < 2 ) {
 			return $capabilities;
@@ -5079,11 +4917,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	 * @return array
 	 */
 	public function regrant_virtual_caps_to_user($capabilities) {
-		//Compatibility fix for ActivityPub.
-		if ( !is_array($capabilities) ) {
-			return $capabilities;
-		}
-
 		if ( !empty($this->virtual_caps_for_this_call) ) {
 			$capabilities = array_merge($capabilities, $this->virtual_caps_for_this_call);
 			$this->virtual_caps_for_this_call = array();
@@ -5485,10 +5318,10 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 				'title' => 'Navigation Menu Visibility',
 			),
 			'table-columns' => [
-				'relativePath'       => 'extras/modules/table-columns/TableColumnsModule.php',
+				'relativePath'       => 'extras/modules/table-columns/table-columns.php',
 				'className'          => '\\YahnisElsts\\AdminMenuEditor\\TableColumns\\TableColumnsModule',
-				'title'              => 'Table Elements',
-				'requiredPhpVersion' => '7.4',
+				'title'              => 'Table Columns',
+				'requiredPhpVersion' => '5.6',
 			],
 			'redirector' => array(
 				'relativePath' => 'modules/redirector/redirector.php',
@@ -5546,39 +5379,24 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 				'title'              => 'Content Permissions',
 				'requiredPhpVersion' => '7.1.0', //This module indirectly uses is_iterable() via customizables.
 			],
-			/*
-			 //WIP: Unfinished module; doesn't work in the free version yet.
-			 'tweaks' => [
-				'checkPath'          => AME_ROOT_DIR . '/modules/tweaks',
-				'className'          => '\\YahnisElsts\\AdminMenuEditor\\Tweaks\\Core\\ameTweakManager',
-				'title'              => 'Tweaks',
-				'requiredPhpVersion' => '5.6',
-			],*/
 		);
 
-		$modules = apply_filters('admin_menu_editor-available_modules', $modules);
-
-		foreach ($modules as &$module) {
-			if ( !empty($module['relativePath']) && empty($module['path']) ) {
+		foreach($modules as &$module) {
+			if (!empty($module['relativePath'])) {
 				$module['path'] = AME_ROOT_DIR . '/' . $module['relativePath'];
 			}
 		}
 		unset($module);
 
-		//Filter out modules that don't exist. Technically, we could use autoloading here to check
-		//if a module class exists, but that would waste time loading all the module classes, even
-		//for modules that are not active.
-		return array_filter($modules, function ($module) {
-			//"checkPath" is specifically for checking if a module exists. On the other hand,
-			//"path" is the path to the module's main file, which will be included if the module
-			//is active. Some modules don't have a main file, so we can't rely on "path" alone.
-			if ( !empty($module['checkPath']) ) {
-				return file_exists($module['checkPath']);
-			} else if ( !empty($module['path']) ) {
-				return file_exists($module['path']);
-			}
-			return false;
-		});
+		$modules = apply_filters('admin_menu_editor-available_modules', $modules);
+
+		$modules = array_filter($modules, array($this, 'module_path_exists'));
+
+		return $modules;
+	}
+
+	private function module_path_exists($module) {
+		return !empty($module['path']) && file_exists($module['path']);
 	}
 
 	public function is_module_compatible($module) {
@@ -5618,7 +5436,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	}
 
 	/**
-	 * @param HideableItemStore $store
+	 * @param \YahnisElsts\AdminMenuEditor\EasyHide\HideableItemStore $store
 	 * @return void
 	 */
 	public function register_hideable_items($store) {
@@ -5664,7 +5482,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	}
 
 	/**
-	 * @param HideableItemStore $store
+	 * @param \YahnisElsts\AdminMenuEditor\EasyHide\HideableItemStore $store
 	 * @param array[] $menus
 	 */
 	private function register_menus_as_hideable(
@@ -5689,7 +5507,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 				$label,
 				array($category),
 				$parent,
-				$item['grant_access'] ?? array(),
+				isset($item['grant_access']) ? $item['grant_access'] : array(),
 				'admin-menu'
 			);
 
@@ -5762,10 +5580,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 	private function update_hideable_menu_items($hideableItems, &$menus, $level) {
 		$hasChanged = false;
 
-		$isNotTrue = function($value) {
-			return ($value !== true);
-		};
-
 		//Iterate over all admin menus and find the corresponding hideable items.
 		//We could do it the other way around, but parsing IDs is more complex.
 		foreach ($menus as &$menuItem) {
@@ -5773,21 +5587,7 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 			if ( isset($hideableItems[$id]) ) {
 				$settings = $hideableItems[$id];
 				$newAccess = !empty($settings['enabled']) ? $settings['enabled'] : array();
-				$oldAccess = $menuItem['grant_access'] ?? array();
-
-				//Easy Hide cannot explicitly enable access to menu items. This is to prevent a bug
-				//where a user might unintentionally grant a role access by checking and then unchecking
-				//an item. Therefore, throw away any "true" values in the new list.
-				$newAccess = array_filter($newAccess, $isNotTrue);
-
-				//Easy Hide also shouldn't overwrite existing "true" values with "null". While these
-				//are often equivalent, "true" has a special meaning in the menu editor (explicitly enabled),
-				//and losing that setting can cause confusion.
-				foreach($oldAccess as $key => $value) {
-					if ( ($value === true) && !isset($newAccess[$key]) ) {
-						$newAccess[$key] = true;
-					}
-				}
+				$oldAccess = isset($menuItem['grant_access']) ? $menuItem['grant_access'] : array();
 
 				$changes1 = array_diff_assoc($oldAccess, $newAccess);
 				$changes2 = array_diff_assoc($newAccess, $oldAccess);
@@ -5833,15 +5633,6 @@ class WPMenuEditor extends MenuEd_ShadowPluginFramework {
 		}
 
 		return $this->webpack_registry;
-	}
-
-	private ?DashboardServiceRegistry $dashboard_service_registry = null;
-
-	public function get_dashboard_service_registry(): DashboardServiceRegistry {
-		if ( !isset($this->dashboard_service_registry) ) {
-			$this->dashboard_service_registry = new DashboardServiceRegistry($this);
-		}
-		return $this->dashboard_service_registry;
 	}
 
 	/**

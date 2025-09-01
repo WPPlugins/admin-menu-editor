@@ -3,9 +3,8 @@
 namespace YahnisElsts\AdminMenuEditor\Customizable;
 
 use YahnisElsts\AdminMenuEditor\Customizable\Storage\StorageInterface;
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
 
-abstract class Customizable implements Describable {
+abstract class Customizable {
 	protected $id;
 
 	/**
@@ -47,18 +46,16 @@ abstract class Customizable implements Describable {
 	}
 
 	/**
-	 * @param EvaluationContext|null $context
 	 * @return string
 	 */
-	public function getLabel(?EvaluationContext $context = null): string {
+	public function getLabel() {
 		return $this->label;
 	}
 
 	/**
-	 * @param EvaluationContext|null $context
 	 * @return string
 	 */
-	public function getDescription(?EvaluationContext $context = null): string {
+	public function getDescription() {
 		return $this->description;
 	}
 

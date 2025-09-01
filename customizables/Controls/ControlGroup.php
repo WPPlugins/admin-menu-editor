@@ -2,8 +2,6 @@
 
 namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
-
 /**
  * A group of closely related controls.
  *
@@ -42,8 +40,8 @@ class ControlGroup extends Container {
 	 */
 	protected $isFullWidth = false;
 
-	public function __construct($title, $params = [], $children = []) {
-		parent::__construct($title, $params, $children);
+	public function __construct($title, $children = [], $params = []) {
+		parent::__construct($title, $children, $params);
 		if ( isset($params['stacked']) ) {
 			$this->isStacked = boolval($params['stacked']);
 		}
@@ -56,7 +54,7 @@ class ControlGroup extends Container {
 		$this->parseEnabledParam($params);
 	}
 
-	public function add(UiElement $child) {
+	public function add($child) {
 		if ( $child instanceof Section ) {
 			throw new \InvalidArgumentException('Control groups cannot contain sections.');
 		}
@@ -117,8 +115,8 @@ class ControlGroup extends Container {
 		return 'control-group';
 	}
 
-	public function serializeForJs(EvaluationContext $context): array {
-		$result = parent::serializeForJs($context);
+	public function serializeForJs() {
+		$result = parent::serializeForJs();
 		$labelFor = $this->getLabelFor();
 		if ( $labelFor !== null ) {
 			$result['labelFor'] = $labelFor;
@@ -127,8 +125,8 @@ class ControlGroup extends Container {
 	}
 
 
-	protected function getKoComponentParams(EvaluationContext $context): array {
-		$params = parent::getKoComponentParams($context);
+	protected function getKoComponentParams() {
+		$params = parent::getKoComponentParams();
 		$params['enabled'] = $this->serializeConditionForJs();
 
 		//The "full width" flag is not directly relevant to group components because they
@@ -140,11 +138,5 @@ class ControlGroup extends Container {
 		}
 
 		return $params;
-	}
-
-	public function serializeForRevisedJs(EvaluationContext $context): array {
-		$result = parent::serializeForRevisedJs($context);
-		$result['role'] = 'group';
-		return $result;
 	}
 }

@@ -6,12 +6,12 @@ abstract class Collection extends CheckableSchema {
 	/**
 	 * @var Schema
 	 */
-	protected Schema $keySchema;
+	protected $keySchema;
 
 	/**
 	 * @var Schema
 	 */
-	protected Schema $itemSchema;
+	protected $itemSchema;
 
 	public function __construct(Schema $itemSchema, ?Schema $keySchema = null, $label = null) {
 		parent::__construct($label);
@@ -23,11 +23,11 @@ abstract class Collection extends CheckableSchema {
 		}
 	}
 
-	public function min($minItems): self {
+	public function min($minItems) {
 		return $this->addCheck('minItems', $minItems);
 	}
 
-	public function max($maxItems): self {
+	public function max($maxItems) {
 		return $this->addCheck('maxItems', $maxItems);
 	}
 
@@ -107,20 +107,5 @@ abstract class Collection extends CheckableSchema {
 
 	public function getItemSchema(): Schema {
 		return $this->itemSchema;
-	}
-
-	public function getChildSchema($key): ?Schema {
-		//All items in the collection have the same schema.
-		return $this->itemSchema;
-	}
-
-	public function serialize(SchemaSerializer $serializer): array {
-		return array_merge(
-			parent::serialize($serializer),
-			[
-				'keySchema'  => $serializer->serialize($this->keySchema),
-				'itemSchema' => $serializer->serialize($this->itemSchema),
-			]
-		);
 	}
 }

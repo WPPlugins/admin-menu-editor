@@ -4,6 +4,7 @@
 /// <reference path="../../js/jqueryui.d.ts" />
 /// <reference types="@types/lodash" />
 /// <reference path="../../modules/actor-selector/actor-selector.ts" />
+/// <reference path="../../vendor/yahnis-elsts/ajax-wrapper/ajax-action-wrapper.d.ts" />
 let amePluginVisibility;
 class AmePluginVisibilityModule {
     constructor(scriptData) {

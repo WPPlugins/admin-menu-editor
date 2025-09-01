@@ -4,26 +4,25 @@ namespace YahnisElsts\AdminMenuEditor\Customizable\Schemas;
 
 use YahnisElsts\AdminMenuEditor\ProCustomizable\Settings\WithSchema\CssPropertySetting;
 use YahnisElsts\AdminMenuEditor\ProCustomizable\Settings\WithSchema\Font;
-use YahnisElsts\AdminMenuEditor\ProCustomizable\Settings\WithSchema;
 
 class SchemaFactory {
-	public function string($label = null): StringSchema {
+	public function string($label = null) {
 		return new StringSchema($label);
 	}
 
-	public function boolean($label = null): Schema {
+	public function boolean($label = null) {
 		return new Boolean($label);
 	}
 
-	public function number($label = null): Number {
+	public function number($label = null) {
 		return new Number($label);
 	}
 
-	public function int($label = null): Number {
+	public function int($label = null) {
 		return (new Number($label))->int();
 	}
 
-	public function enum(array $values, $label = null): Enum {
+	public function enum(array $values, $label = null) {
 		return (new Enum($label))->values($values);
 	}
 
@@ -31,30 +30,12 @@ class SchemaFactory {
 		return (new Enum($label))->valueCallback($valueProvider);
 	}
 
-	public function struct(array $fieldSchemas, $label = null): Struct {
+	public function struct(array $fieldSchemas, $label = null) {
 		return new Struct($fieldSchemas, $label);
 	}
 
-	public function record(Schema $keySchema, Schema $itemSchema, $label = null): Record {
+	public function record(Schema $keySchema, Schema $itemSchema, $label = null) {
 		return new Record($keySchema, $itemSchema, $label);
-	}
-
-	public function actorId($label = null): StringSchema {
-		return $this->string($label ?? 'Actor ID')
-			->min(1)->max(250)
-			->regex('/^(?:user|role|special):/', 'Actor ID must start with "user:", "role:", or "special:".');
-	}
-
-	public function actorFeatureMap($label = null): Record {
-		return $this->record(
-			$this->actorId(),
-			$this->boolean(),
-			$label
-		);
-	}
-
-	public function actorAccess($label = null): Record {
-		return $this->actorFeatureMap($label);
 	}
 
 	/**
@@ -66,7 +47,7 @@ class SchemaFactory {
 	 * @param string|null $label
 	 * @return IndexedArray
 	 */
-	public function arr(Schema $itemSchema, ?string $label = null): IndexedArray {
+	public function arr(Schema $itemSchema, $label = null) {
 		return new IndexedArray($itemSchema, $label);
 	}
 
@@ -75,64 +56,16 @@ class SchemaFactory {
 	 * @param string|null $label
 	 * @return Union
 	 */
-	public function union(array $schemas, ?string $label = null): Union {
+	public function union(array $schemas, $label = null) {
 		return new Union($schemas, $label);
 	}
 
-	public function cssColor($label = null, ?string $cssProperty = null): Color {
-		$params = [];
-		if ( $cssProperty !== null ) {
-			$params['cssProperty'] = $cssProperty;
-		}
-		return (new Color($label))->orTransparent()->s(CssPropertySetting::class, $params);
+	public function cssColor($label = null) {
+		return (new Color($label))->orTransparent()->settingClassHint(CssPropertySetting::class);
 	}
 
-	public function cssLength(?string $label = null, ?string $cssProperty = null): Number {
-		$params = [];
-		if ( $cssProperty !== null ) {
-			$params['cssProperty'] = $cssProperty;
-		}
-		return (new Number($label))->s(WithSchema\CssLengthSetting::class, $params);
-	}
-
-	public function cssFont(?string $label = null, ?bool $includesLineHeight = null): Struct {
-		$params = [];
-		if ( $includesLineHeight !== null ) {
-			$params['includesLineHeight'] = $includesLineHeight;
-		}
-		return Font::createDefaultSchema($this, $label, $params);
-	}
-
-	public function cssPadding(?string $label = null): Struct {
-		return WithSchema\CssBoxDimensions::createPaddingSchema($this, $label);
-	}
-
-	public function cssMargin(?string $label = null): Struct {
-		return WithSchema\CssBoxDimensions::createMarginSchema($this, $label);
-	}
-
-	public function cssBorders(array $defaultWidths = []): Struct {
-		return WithSchema\Borders::createDefaultSchema(
-			$this,
-			true,
-			$defaultWidths
-		)->settingParams(['label' => 'Border']);
-	}
-
-	public function cssBorderStyle(?string $label = 'Border style', bool $nullAllowed = true): Enum {
-		$allowedValues = ['none', 'solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset'];
-		if ( $nullAllowed ) {
-			array_unshift($allowedValues, null);
-		}
-
-		$schema = $this
-			->enum($allowedValues, $label)
-			->s(CssPropertySetting::class, ['cssProperty' => 'border-style']);
-
-		if ( $nullAllowed ) {
-			$schema->defaultValue(null);
-		}
-		return $schema;
+	public function cssFont($label = null) {
+		return (new PlaceholderStruct($label))->settingClassHint(Font::class);
 	}
 
 	/**
@@ -143,7 +76,7 @@ class SchemaFactory {
 	 * @param string|null $label
 	 * @return JsonValue
 	 */
-	public function json(?Schema $valueSchema = null, ?string $label = null): JsonValue {
+	public function json($valueSchema = null, $label = null) {
 		if ( $valueSchema === null ) {
 			$valueSchema = new Anything();
 		}

@@ -1,7 +1,6 @@
 /* Admin Menu Editor CSS file */
 
 @use 'sass:math';
-@use 'wp-admin-colors';
 @import "boxes";
 @import "input-group";
 @import "forms";
@@ -172,8 +171,6 @@ $editFieldBottomMargin: 5px;
 	clear: both;
 	display: block;
 	margin: 4px;
-	padding-left: 8px;
-	padding-right: 8px;
 	width: 130px;
 }
 
@@ -482,7 +479,6 @@ $basicInputWp53Height: 28px;
 
 	.ame-is-wp53-plus & {
 		height: $basicInputWp53Height;
-		min-height: $basicInputWp53Height;
 		margin-top: 2px;
 	}
 }
@@ -588,21 +584,6 @@ to accommodate the drop-down button.
 
 #ws_menu_access_editor.ame-is-wp53-plus input.ws_has_dropdown {
 	height: 30px;
-}
-
-//Flex-based container that supersedes a lot of the #ws_menu_access_editor dropdown styles above.
-#ws_menu_access_editor .ws_combo_box_container {
-	display: flex;
-	flex-direction: row;
-	gap: 0;
-
-	input {
-		margin-top: 1px;
-	}
-
-	.ws_dropdown_button {
-		height: unset; //Stretch to match the height of the input.
-	}
 }
 
 #ws_menu_editor .ws_has_dropdown input.ws_field_value {
@@ -842,7 +823,7 @@ $toolTabLeftMargin: 6px;
 		border: 1px solid transparent;
 		border-bottom-width: 0;
 		padding: 3px 5px 5px;
-		line-height: ((17/13) * 1em);
+		line-height: 1.35em;
 
 		margin-bottom: 0;
 	}
@@ -876,7 +857,6 @@ $toolTabLeftMargin: 6px;
 
 $iconFontColor: #85888c;
 $iconSelectorZIndex: $toolbarZIndex + 1;
-$iconSelectorOptionMargin: 2px;
 
 #ws_icon_selector {
 	border: 1px solid silver;
@@ -907,7 +887,7 @@ $iconSelectorOptionMargin: 2px;
 	float: left;
 	height: 30px;
 
-	margin: $iconSelectorOptionMargin;
+	margin: 2px;
 	cursor: pointer;
 	border: 1px solid #bbb;
 	border-radius: 3px;
@@ -973,12 +953,11 @@ $iconSelectorOptionMargin: 2px;
 	.ame-is-wp53-plus & {
 		height: $basicInputWp53Height;
 		min-height: $basicInputWp53Height;
-		line-height: $basicInputWp53Height;
 		margin-top: 2px;
 	}
 }
 
-button.ws_select_icon .ws_icon_image {
+.ws_select_icon .ws_icon_image {
 	color: $iconFontColor;
 	padding: 3px;
 
@@ -988,12 +967,6 @@ button.ws_select_icon .ws_icon_image {
 		&:before {
 			width: 20px;
 		}
-	}
-
-	//Override WP 7 dashicon-in-button styles to keep the icons properly aligned within the button.
-	&.dashicons.dashicons {
-		vertical-align: baseline;
-		line-height: 20px;
 	}
 }
 
@@ -1008,12 +981,6 @@ button.ws_select_icon .ws_icon_image {
 #ws_icon_selector {
 	$innerTopPadding: 4px;
 	$tabHorizontalPadding: 4px;
-	$tabBottomPadding: 2px;
-
-	//Max tab height is a combination of very old legacy value + empirically chosen threshold
-	//that ensures the last row before scrolling is not cut off. (That might not work in WP 7.x
-	//since it has larger text fields and buttons, which throws off the layout).
-	$maxTabHeight: 327px;
 
 	.ws_tool_tab_nav {
 		display: inline-block;
@@ -1027,9 +994,8 @@ button.ws_select_icon .ws_icon_image {
 	}
 
 	.ws_tool_tab {
-		box-sizing: border-box;
-		padding: 0 $tabHorizontalPadding $tabBottomPadding;
-		max-height: $maxTabHeight;
+		padding: 0 $tabHorizontalPadding 2px;
+		max-height: 324px;
 		overflow-y: auto;
 	}
 
@@ -1046,46 +1012,10 @@ button.ws_select_icon .ws_icon_image {
 		margin-left: ($toolTabLeftMargin - $tabHorizontalPadding);
 		padding: $innerTopPadding 0;
 	}
-
-	#ws_svg_icon_tab {
-		//The effective spacing for other tabs is larger because icon options have their own margins,
-		//but this tab doesn't have that, so we add some extra padding to keep the layout consistent.
-		padding: $innerTopPadding ($tabHorizontalPadding + $iconSelectorOptionMargin) ($tabBottomPadding + $iconSelectorOptionMargin);
-		height: $maxTabHeight;
-	}
-}
-
-#ws_svg_icon_tab {
-	display: flex;
-	flex-direction: column;
-
-	label {
-		display: block;
-		margin-top: 0;
-		margin-bottom: ($iconSelectorOptionMargin + 2px);
-	}
-}
-
-#ws_menu_svg_icon_code {
-	width: 100%;
-	flex-grow: 1;
-}
-
-#ws_apply_svg_icon {
-	margin-top: ($iconSelectorOptionMargin + 2px);
-	//Move to the right edge of the tab.
-	align-self: flex-end;
-	//Extra width for easier clicking.
-	min-width: 100px;
 }
 
 #ws_choose_icon_from_media {
 	margin: 2px;
-
-	//Smaller button, like in WP 6.9.x. The tab layout is designed for that,
-	//and the larger buttons in WP 7.x would introduce a gap.
-	min-height: 30px;
-	line-height: 28px;
 }
 
 /************************************
@@ -1152,8 +1082,6 @@ button.ws_select_icon .ws_icon_image {
 
 	margin-left: 0;
 	margin-right: 0;
-
-	background-image: none;
 }
 
 #ws_embedded_page_selector input {
@@ -1259,8 +1187,6 @@ $colorFieldRightMargin: 5px;
 .ui-front {
     z-index: 10000;
 }
-
-@import 'dialogs';
 
 .settings_page_menu_editor {
 	.ui-dialog {
@@ -2210,10 +2136,6 @@ $userSelectionPanelPadding: 10px;
 
 .ame-is-wp53-plus .ws_edit_field input[type="button"] {
 	margin-top: 2px;
-
-	//Pre-WP 7.x buttons were smaller, and the menu editor layout was designed for that.
-	min-height: 30px;
-	line-height: 28px;
 }
 
 /*********************************************
@@ -2266,10 +2188,6 @@ $userSelectionPanelPadding: 10px;
 /*********************************************
       Miscellaneous
 **********************************************/
-
-#ws_ame_general_vis_box input[type="checkbox"] {
-	@include ame-indeterminate-checkbox();
-}
 
 #ws_sidebar_pro_ad {
     min-width: 225px;
@@ -2343,11 +2261,5 @@ span.description {
 }
 
 @import "test-access-screen";
-
-.ame-delete-action-button {
-	&:hover, &:active {
-		color: wp-admin-colors.wpColor('red-60');
-	}
-}
 
 @import "main-tabs";

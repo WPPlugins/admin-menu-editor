@@ -2,9 +2,6 @@
 
 namespace YahnisElsts\AdminMenuEditor\Options;
 
-use YahnisElsts\AdminMenuEditor\Collections\ArrayWrapper;
-use YahnisElsts\AdminMenuEditor\Collections\IterableOps;
-
 /**
  * A simplified PHP version of the Option class from Scala.
  *
@@ -12,9 +9,8 @@ use YahnisElsts\AdminMenuEditor\Collections\IterableOps;
  * though this version is designed to support PHP 5.6 and does not require PHP 7.0+.
  *
  * @template T
- * @implements IterableOps<T>
  */
-abstract class Option implements \IteratorAggregate, IterableOps {
+abstract class Option implements \IteratorAggregate {
 	/**
 	 * @return boolean
 	 */
@@ -64,17 +60,21 @@ abstract class Option implements \IteratorAggregate, IterableOps {
 
 	/**
 	 * @template R
-	 * @param callable(T):Option<R> $callback
+	 * @param callable(T):Option<R> $callable
 	 * @return Option<R>
 	 */
-	abstract public function flatMap($callback): Option;
+	abstract public function flatMap($callable);
 
 	/**
-	 * @inheritDoc
+	 * Apply the given function to the option's value, if it's not empty.
+	 *
+	 * This is called "each" and not "forEach" because "foreach" is a keyword,
+	 * which means it can't be used as a function name before PHP 7.0.
 	 *
 	 * @param callable(T):void $callable
+	 * @return $this The same option instance.
 	 */
-	abstract public function each(callable $callable);
+	abstract public function each($callable);
 
 	/**
 	 * Check if the option contains the specified value.
@@ -84,27 +84,6 @@ abstract class Option implements \IteratorAggregate, IterableOps {
 	 */
 	abstract public function contains($value);
 
-
-	/**
-	 * Returns true if this option is nonempty *and* the predicate returns true when applied to the option's value.
-	 *
-	 * @param callable(T):bool $predicate
-	 * @return bool
-	 */
-	public function exists(callable $predicate): bool {
-		return $this->map($predicate)->getOrElse(false);
-	}
-
-	/**
-	 * Get the array stored in the option as an ArrayWrapper.
-	 *
-	 * If the option is empty or does not contain an array, the provided default array
-	 * will be used instead.
-	 *
-	 * @param array $defaultArray
-	 * @return ArrayWrapper
-	 */
-	abstract public function ensureArray(array $defaultArray = []): ArrayWrapper;
 
 	/**
 	 * @template A
@@ -184,31 +163,17 @@ final class Some extends Option {
 		return new self($callable($this->value));
 	}
 
-	public function flatMap($callback): Option {
-		return $callback($this->value);
+	public function flatMap($callable) {
+		return $callable($this->value);
 	}
 
-	public function each(callable $callable) {
+	public function each($callable) {
 		$callable($this->value);
 		return $this;
 	}
 
 	public function contains($value) {
 		return ($this->value === $value);
-	}
-
-	public function ensureArray(array $defaultArray = []): ArrayWrapper {
-		if ( is_array($this->value) ) {
-			return new ArrayWrapper($this->value);
-		} else if ( $this->value instanceof ArrayWrapper ) {
-			return $this->value;
-		} else {
-			return new ArrayWrapper($defaultArray);
-		}
-	}
-
-	public function toArray(): array {
-		return [$this->value];
 	}
 
 	#[\ReturnTypeWillChange]
@@ -261,25 +226,17 @@ final class None extends Option {
 		return $this;
 	}
 
-	public function flatMap($callback): self {
+	public function flatMap($callable) {
 		return $this;
 	}
 
-	public function each(callable $callable) {
+	public function each($callable) {
 		//Intentionally does nothing.
 		return $this;
 	}
 
 	public function contains($value) {
 		return false;
-	}
-
-	public function ensureArray(array $defaultArray = []): ArrayWrapper {
-		return new ArrayWrapper($defaultArray);
-	}
-
-	public function toArray(): array {
-		return [];
 	}
 
 	#[\ReturnTypeWillChange]
@@ -357,8 +314,8 @@ class LazyOption extends Option {
 		return $this->resolve()->map($callable);
 	}
 
-	public function flatMap($callback): Option {
-		return $this->resolve()->flatMap($callback);
+	public function flatMap($callable) {
+		return $this->resolve()->flatMap($callable);
 	}
 
 	public function each($callable) {
@@ -368,14 +325,6 @@ class LazyOption extends Option {
 
 	public function contains($value) {
 		return $this->resolve()->contains($value);
-	}
-
-	public function ensureArray(array $defaultArray = []): ArrayWrapper {
-		return $this->resolve()->ensureArray($defaultArray);
-	}
-
-	public function toArray(): array {
-		return $this->resolve()->toArray();
 	}
 
 	#[\ReturnTypeWillChange]

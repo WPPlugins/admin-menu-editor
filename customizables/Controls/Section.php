@@ -2,9 +2,6 @@
 
 namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
-
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
-
 class Section extends Container {
 	const NAVIGATION_ROLE = 'navigation';
 	const CONTENT_ROLE = 'content';
@@ -24,8 +21,8 @@ class Section extends Container {
 	 */
 	protected $preferredRole = self::NAVIGATION_ROLE;
 
-	public function __construct($title, $params = [], $children = []) {
-		parent::__construct($title, $params, $children);
+	public function __construct($title, $children = [], $params = []) {
+		parent::__construct($title, $children, $params);
 
 		if ( isset($params['preferredRole']) ) {
 			if ( !array_key_exists($params['preferredRole'], self::VALID_ROLES) ) {
@@ -39,8 +36,8 @@ class Section extends Container {
 		return 'section';
 	}
 
-	public function serializeForJs(EvaluationContext $context): array {
-		$result = parent::serializeForJs($context);
+	public function serializeForJs() {
+		$result = parent::serializeForJs();
 		if ( $this->preferredRole !== self::NAVIGATION_ROLE ) {
 			$result['preferredRole'] = $this->preferredRole;
 		}

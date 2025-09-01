@@ -2,26 +2,40 @@
 
 namespace YahnisElsts\AdminMenuEditor\Customizable\Controls;
 
-use YahnisElsts\AdminMenuEditor\WireDSL\EvaluationContext;
-
 abstract class Container extends UiElement implements \IteratorAggregate, ControlContainer {
+	/**
+	 * @var UiElement[]
+	 */
+	protected $children = [];
+
 	/**
 	 * @var string
 	 */
 	protected $title = '';
 
 	/**
-	 * @var string[] List of CSS classes to apply to the children container element (for containers that have one).
+	 * @var null|\YahnisElsts\AdminMenuEditor\Customizable\Controls\Tooltip
 	 */
-	protected $childrenContainerClasses = [];
+	protected $tooltip = null;
 
-	public function __construct($title, $params = [], $children = []) {
-		parent::__construct($params, $children);
+	public function __construct($title, $children = [], $params = []) {
+		parent::__construct($params);
 		$this->title = $title;
-
-		if ( !empty($params['childrenContainerClasses']) ) {
-			$this->childrenContainerClasses = (array)$params['childrenContainerClasses'];
+		foreach ($children as $child) {
+			$this->add($child);
 		}
+
+		if ( isset($params['tooltip']) ) {
+			$this->tooltip = $params['tooltip'];
+		}
+	}
+
+	/**
+	 * @param UiElement $child
+	 * @return void
+	 */
+	public function add($child) {
+		$this->children[] = $child;
 	}
 
 	/**
@@ -83,6 +97,20 @@ abstract class Container extends UiElement implements \IteratorAggregate, Contro
 	}
 
 	/**
+	 * @return \YahnisElsts\AdminMenuEditor\Customizable\Controls\Tooltip|null
+	 */
+	public function getTooltip() {
+		return $this->tooltip;
+	}
+
+	/**
+	 * @return bool
+	 */
+	public function hasTooltip() {
+		return ($this->tooltip !== null);
+	}
+
+	/**
 	 * Recursively search the container for a UI element that has the specified ID.
 	 *
 	 * @param string $id
@@ -110,34 +138,19 @@ abstract class Container extends UiElement implements \IteratorAggregate, Contro
 		return !empty($this->children);
 	}
 
-	public function serializeForJs(EvaluationContext $context): array {
-		$result = parent::serializeForJs($context);
+	public function serializeForJs() {
+		$result = parent::serializeForJs();
 		if ( $this->hasTitle() ) {
 			$result['title'] = $this->title;
 		}
 
-		if ( !empty($this->childrenContainerClasses) ) {
-			$result['childrenContainerClasses'] = $this->childrenContainerClasses;
+		if ( !empty($this->children) ) {
+			$result['children'] = [];
+			foreach ($this->children as $child) {
+				$result['children'][] = $child->serializeForJs();
+			}
 		}
-
 		return $result;
-	}
-
-	public function serializeForRevisedJs(EvaluationContext $context): array {
-		$result = parent::serializeForRevisedJs($context);
-
-		if ( $this->hasTitle() ) {
-			$result['title'] = $this->title;
-		}
-		if ( !empty($this->childrenContainerClasses) ) {
-			$result['childrenContainerClasses'] = $this->childrenContainerClasses;
-		}
-
-		return $result;
-	}
-
-	protected function getRevisedJsUiElementType(): string {
-		return 'container';
 	}
 
 	public function enqueueKoComponentDependencies() {
@@ -164,12 +177,6 @@ abstract class Container extends UiElement implements \IteratorAggregate, Contro
 			if ( $child instanceof ControlContainer ) {
 				yield from $child->getAllDescendants();
 			}
-		}
-	}
-
-	public function getAllReferencedSettings(EvaluationContext $context) {
-		foreach ($this->getChildren() as $child) {
-			yield from $child->getAllReferencedSettings($context);
 		}
 	}
 }
